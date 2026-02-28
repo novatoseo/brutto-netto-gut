@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kinderfreibetrag & Kindergeld 2026: Höhe & Günstigerprüfung | Rechner-Online.info</title>
+  <meta name="description" content="Kindergeld (259 €) oder Kinderfreibetrag (9.756 €)? So funktioniert die automatische Günstigerprüfung 2026 durch das Finanzamt und der Kiza (297 €).">
+  <link rel="canonical" href="https://bruttonetto-sigma.vercel.app/wiki/kinderfreibetrag">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Kinderfreibetrag & Kindergeld 2026: Höhe & Günstigerprüfung | Rechner-Online.info">
+  <meta property="og:description" content="Kindergeld (259 €) oder Kinderfreibetrag (9.756 €)? So funktioniert die automatische Günstigerprüfung 2026 durch das Finanzamt und der Kiza (297 €).">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+<link rel="stylesheet" href="/css/bundle.css">
+
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<header class="site-header" role="banner">
+  <div class="container">
+    <div class="site-header__inner">
+      <a href="/" class="site-logo" aria-label="Rechner-Online.info Startseite">
+        <span class="site-logo__icon">R</span>
+        <span>Rechner-Online<span class="site-logo__year">2026</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <nav class="main-nav" role="navigation" aria-label="Hauptnavigation">
+        <a href="/" class="main-nav__link ">Startseite</a>
+        <a href="/brutto-netto-rechner" class="main-nav__link ">Gehaltsrechner</a>
+        <a href="/geldwerter-vorteil" class="main-nav__link ">Firmenwagen</a>
+        <a href="/teilzeitrechner" class="main-nav__link ">Teilzeit</a>
+        <a href="/arbeitslosengeld-rechner" class="main-nav__link ">ALG I</a>
+        <a href="/rentenrechner" class="main-nav__link ">Rente</a>
+        <a href="/blog" class="main-nav__link ">Blog</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   UI UTILITIES — Shared UI helpers for all calculator pages
+   ══════════════════════════════════════════════════════════ */
+
+const RechnerUI = (() => {
+  'use strict';
+
+  // ── Helpers ──
+  const escapeHTML = (str) => String(str).replace(/[&<>'"]/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  }[char] || char));
+
+  // ── Mobile Navigation ──
+  function initNav() {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.querySelector('.main-nav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', nav.classList.contains('open'));
+      });
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+          nav.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  }
+
+  // ── FAQ Accordion ──
+  function initFAQ() {
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const answer = item.querySelector('.faq-answer');
+        const isOpen = item.classList.contains('open');
+
+        // Close all others
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          if (openItem !== item) {
+            openItem.classList.remove('open');
+            openItem.querySelector('.faq-answer').style.maxHeight = '0';
+          }
+        });
+
+        if (isOpen) {
+          item.classList.remove('open');
+          answer.style.maxHeight = '0';
+        } else {
+          item.classList.add('open');
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+      });
+    });
+  }
+
+  // ── Number Input Formatting ──
+  function initEuroInputs() {
+    document.querySelectorAll('.form-input[data-type="euro"]').forEach(input => {
+      input.addEventListener('blur', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val) && val > 0) {
+          input.value = val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      });
+      input.addEventListener('focus', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val)) {
+          input.value = val.toString().replace('.', ',');
+        }
+      });
+    });
+  }
+
+  /** Parse German number format (1.234,56 → 1234.56) */
+  function parseGermanNumber(str) {
+    if (typeof str === 'number') return str;
+    if (!str) return 0;
+
+    let s = str.toString().trim();
+
+    // If it has a comma, treat as German format.
+    if (s.includes(',')) {
+      return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    // If it has NO comma, check dots
+    const dotCount = (s.match(/\./g) || []).length;
+    if (dotCount > 1) {
+      // Multiple dots (e.g., 1.234.567) -> treat as thousand separators
+      return parseFloat(s.replace(/\./g, '')) || 0;
+    } else if (dotCount === 1) {
+      // Single dot. Is it a decimal or thousand separator?
+      const parts = s.split('.');
+      if (parts[1].length === 3) {
+        // "1.234" -> exactly 3 digits after dot, treat as thousand separator
+        return parseFloat(s.replace('.', '')) || 0;
+      }
+      // "1234.56" -> otherwise, treat as English decimal dot
+      return parseFloat(s) || 0;
+    }
+
+    // No dots, no commas
+    return parseFloat(s) || 0;
+  }
+
+  // ── Donut Chart ──
+  /**
+   * Draw a donut chart using SVG.
+   * @param {string} containerId - ID of the container element
+   * @param {Array} segments - [{label, value, color}]
+   * @param {string} centerText - Text to show in center
+   */
+  function drawDonut(containerId, segments, centerText, centerLabel) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const total = segments.reduce((sum, s) => sum + s.value, 0);
+    if (total <= 0) {
+      container.innerHTML = '<p style="text-align:center;color:var(--color-text-muted);padding:2rem;">Bitte Bruttoeinkommen eingeben</p>';
+      return;
+    }
+
+    const size = 200;
+    const cx = size / 2, cy = size / 2;
+    const outerR = 90, innerR = 60;
+    const gap = 0.02; // gap between segments in radians
+
+    let currentAngle = 0;
+    let paths = '';
+
+    segments.forEach(seg => {
+      if (seg.value <= 0) return;
+      const fraction = seg.value / total;
+      const startAngle = currentAngle + gap / 2;
+      const endAngle = currentAngle + fraction * Math.PI * 2 - gap / 2;
+
+      if (endAngle - startAngle < 0.01) {
+        currentAngle += fraction * Math.PI * 2;
+        return;
+      }
+
+      const x1o = cx + outerR * Math.cos(startAngle);
+      const y1o = cy + outerR * Math.sin(startAngle);
+      const x2o = cx + outerR * Math.cos(endAngle);
+      const y2o = cy + outerR * Math.sin(endAngle);
+      const x1i = cx + innerR * Math.cos(endAngle);
+      const y1i = cy + innerR * Math.sin(endAngle);
+      const x2i = cx + innerR * Math.cos(startAngle);
+      const y2i = cy + innerR * Math.sin(startAngle);
+
+      const largeArc = fraction > 0.5 ? 1 : 0;
+
+      const safeLabelTooltip = escapeHTML(`${seg.label}: ${Steuer2026.formatEuro(seg.value)}`);
+      paths += `<path d="M ${x1o} ${y1o} A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2o} ${y2o} L ${x1i} ${y1i} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x2i} ${y2i} Z" fill="${seg.color}" opacity="0.9"><title>${safeLabelTooltip}</title></path>`;
+
+      currentAngle += fraction * Math.PI * 2;
+    });
+
+    container.innerHTML = `
+      <div class="donut-chart">
+        <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Gehaltsaufteilung">
+          ${paths}
+        </svg>
+        <div class="donut-chart__center">
+          <div class="donut-chart__center-value">${escapeHTML(centerText)}</div>
+          <div class="donut-chart__center-label">${escapeHTML(centerLabel || '')}</div>
+        </div>
+      </div>
+    `;
+
+    // Legend
+    const legendHTML = segments.filter(s => s.value > 0).map(s =>
+      `<span class="chart-legend__item"><span class="chart-legend__dot" style="background:${s.color}"></span>${escapeHTML(s.label)}</span>`
+    ).join('');
+
+    // Insert legend after chart
+    const legendEl = container.parentElement.querySelector('.chart-legend');
+    if (legendEl) legendEl.innerHTML = legendHTML;
+  }
+
+  // ── Form Binding Helper ──
+  /**
+   * Collect all form values from a calculator form.
+   * Uses data-field attributes on inputs.
+   */
+  function collectFormValues(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return {};
+    const values = {};
+    form.querySelectorAll('[data-field]').forEach(el => {
+      const field = el.dataset.field;
+      const type = el.dataset.type || 'text';
+
+      if (el.type === 'radio') {
+        if (el.checked) values[field] = type === 'number' ? parseFloat(el.value) : el.value;
+      } else if (el.type === 'checkbox') {
+        values[field] = el.checked;
+      } else if (type === 'euro' || type === 'number') {
+        values[field] = parseGermanNumber(el.value);
+      } else if (type === 'percent') {
+        values[field] = parseGermanNumber(el.value) / 100;
+      } else {
+        values[field] = el.value;
+      }
+    });
+    return values;
+  }
+
+  /**
+   * Bind onChange/onInput to all form fields and trigger a callback.
+   * Uses Debounce to prevent Main Thread blocking on complex calculations.
+   */
+  function bindCalculation(formId, callback) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let debounceTimer;
+
+    const handler = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const values = collectFormValues(formId);
+        try {
+          callback(values);
+        } catch (e) {
+          console.error('Calculation error:', e);
+        }
+      }, 250); // 250ms debounce
+    };
+
+    form.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    // Initial calculation (sync)
+    const initialValues = collectFormValues(formId);
+    try {
+      callback(initialValues);
+    } catch (e) {
+      console.error('Initial calculation error:', e);
+    }
+  }
+
+  // ── Smooth Number Animation ──
+  function animateValue(elementId, newValue, duration = 300) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.textContent = Steuer2026.formatEuro(newValue);
+  }
+
+  // ── Init All ──
+  function init() {
+    initNav();
+    initFAQ();
+    initEuroInputs();
+  }
+
+  // Auto-init on DOMContentLoaded
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', init);
+  }
+
+  return {
+    init,
+    initNav,
+    initFAQ,
+    parseGermanNumber,
+    drawDonut,
+    collectFormValues,
+    bindCalculation,
+    animateValue,
+    formatEuro: (n) => Steuer2026.formatEuro(n),
+  };
+})();
+
+if (typeof window !== 'undefined') window.RechnerUI = RechnerUI;
+
+</script>
+<main id="main-content">
+    <article class="container article-content">
+        <header class="article-header">
+            <h1>Kinderfreibetrag 2026 vs. Kindergeld: Alles zur Günstigerprüfung</h1>
+            <p class="article-intro">Der deutsche Staat unterstützt Familien massiv bei den Kosten der Kindererziehung.
+                Doch was lohnt sich finanziell mehr: Das monatlich ausgezahlte Kindergeld auf dem Konto oder der
+                jährliche steuerliche Kinderfreibetrag? Wir klären auf, wie das System 2026 funktioniert und warum Sie
+                sich bei der Steuererklärung entspannt zurücklehnen können.</p>
+        </header>
+
+        <!-- QUICK-ANSWER BOX (para Featured Snippet) -->
+        <div class="info-box info-box--highlight">
+            <p><strong>Wie hoch ist der Kinderfreibetrag 2026?</strong><br>
+                Der Gesamtfreibetrag für das Jahr 2026 liegt bei exakt <strong>9.756 Euro pro Kind</strong> (für beide
+                Elternteile zusammen). Dieser Betrag setzt sich zusammen aus dem sächlichen Existenzminimum (6.828 Euro)
+                und dem BEA-Freibetrag für Betreuung, Erziehung und Ausbildung (2.928 Euro). Das in 2026 ausgezahlte
+                monatliche <strong>Kindergeld beträgt einheitlich 259 Euro</strong>. Über die automatische
+                Günstigerprüfung prüft das Finanzamt, was für Ihre Familie vorteilhafter ist.</p>
+        </div>
+
+        <!-- INHALTSVERZEICHNIS (Table of Contents) -->
+        <nav class="toc" aria-label="Inhaltsverzeichnis">
+            <h2>Inhaltsverzeichnis</h2>
+            <ol>
+                <li><a href="#section-kindergeld">1. Höhe des Kindergelds 2026 (259 Euro)</a></li>
+                <li><a href="#section-freibetrag">2. Der Kinderfreibetrag: 9.756 € steuerfrei</a></li>
+                <li><a href="#section-guenstigerpruefung">3. Die automatische Günstigerprüfung erklärt</a></li>
+                <li><a href="#tabelle-vergleich">4. Tabelle: Wer profitiert eher wovon?</a></li>
+                <li><a href="#section-kiza">5. Extra: Der Kinderzuschlag (KiZ) für Geringverdiener</a></li>
+            </ol>
+        </nav>
+
+        <!-- CONTENT SECTIONS -->
+
+        <section id="section-kindergeld">
+            <h2>Höhe des Kindergelds 2026 (259 Euro)</h2>
+            <p>Das Kindergeld ist die direkteste Form der staatlichen Unterstützung. Ab Januar 2026 beläuft sich das
+                Kindergeld auf einheitlich <strong>259 Euro pro Monat und Kind</strong>. Diese Erhöhung (zuvor 250 Euro)
+                lindert die Inflation und fließt unabhängig von der Kinderzahl aufs Konto – das dritte oder vierte Kind
+                erhält also exakt denselben Betrag wie das erste.</p>
+            <p>Anspruch besteht grundsätzlich von der Geburt bis zur Vollendung des 18. Lebensjahres. Befindet sich das
+                Kind in einer Erstausbildung oder einem Studium, zahlt die Familienkasse das Geld sogar bis zum 25.
+                Geburtstag weiter.</p>
+        </section>
+
+        <!-- INTERNAL LINK BOX -->
+        <div class="info-box info-box--cta">
+            <p><strong>Die steuerliche Auswirkung sehen:</strong> Berechnen Sie mit unserem <a
+                    href="/brutto-netto-rechner">Brutto-Netto-Rechner</a>, wie sich der Kinderfreibetrag (Zähler auf der
+                Lohnsteuerkarte) konkret auf Ihre monatlichen Abzüge wie den Solidaritätszuschlag oder die Kirchensteuer
+                auswirkt.</p>
+        </div>
+
+        <section id="section-freibetrag">
+            <h2>Der steuerliche Kinderfreibetrag: 9.756 €</h2>
+            <p>Während das Kindergeld eine monatliche Auszahlung darstellt, ist der Kinderfreibetrag ein fiktiver
+                Rechenwert in Ihrer jährlichen Einkommensteuererklärung. Er besagt, dass ein gewisser Teil Ihres Gehalts
+                zwingend steuerfrei bleiben muss, damit Sie damit den Lebensunterhalt Ihres Kindes finanzieren können.
+            </p>
+            <p>Für 2026 beträgt dieser Wert <strong>9.756 Euro</strong> für zusammenveranlagte Eltern. Sind die Eltern
+                unverheiratet, getrenntlebend oder geschieden, steht jedem Elternteil exakt die Hälfte zu (4.878 Euro).
+                Auch hier gilt die Altersgrenze von meist 18 beziehungsweise 25 Jahren.</p>
+        </section>
+
+        <section id="section-guenstigerpruefung">
+            <h2>Die automatische Günstigerprüfung (So entgeht Ihnen kein Geld)</h2>
+            <p>Viele Eltern rätseln in der Anlage Kind der Steuererklärung verzweifelt, wo sie das "berühmte Kreuz"
+                zwischen Kindergeld und Kinderfreibetrag setzen müssen. Die großartige Nachricht: Sie müssen und können
+                das gar nicht selbst entscheiden!</p>
+            <p>Das Finanzamt führt im Hintergrund eine vollautomatische <strong>Günstigerprüfung</strong> durch. Der
+                Beamten-Rechner prüft dabei folgendes:</p>
+            <ul>
+                <li><strong>Schritt 1:</strong> Welchen finanziellen Vorteil hätte die Familie, wenn der volle
+                    Kinderfreibetrag (9.756 €) vom zu versteuernden Einkommen abgezogen wird (= Steuerersparnis in
+                    Euro)?</li>
+                <li><strong>Schritt 2:</strong> Wie viel Kindergeld (259 € × 12 Monate = 3.108 €) hat die Familie im
+                    abgelaufenen Jahr bereits bar auf das Konto bekommen?</li>
+            </ul>
+            <p>Ist Ihre theoretische Steuerersparnis (z.B. 3.500 Euro) durch den Freibetrag höher als das bereits
+                ausgezahlte Kindergeld (3.108 Euro), zieht das Finanzamt den Freibetrag ab und zahlt Ihnen die Differenz
+                von knapp 400 Euro als netten Steuer-Bonus mit dem Bescheid aus. Ist das bereits erhaltene Kindergeld
+                hingegen die höhere Summe, bleibt steuerlich alles beim Alten (der Freibetrag entfällt für die reine
+                Einkommensteuer).</p>
+        </section>
+
+        <section id="tabelle-vergleich">
+            <h2>Tabelle: Wer profitiert eher wovon? (Rechenbeispiel)</h2>
+            <p>Wann kippt die Waage zugunsten des Freibetrags? Als Faustregel gilt: Je höher Ihr Einkommen (und damit
+                Ihr Steuersatz), desto wertvoller ist der Steuerabzug durch den Kinderfreibetrag.</p>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Familiäre Situation (Verheiratet, 1 Kind)</th>
+                            <th>Gemeinsames Jahresbrutto</th>
+                            <th>Ergebnis der Günstigerprüfung 2026</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Geringverdiener / Durchschnittsverdiener</td>
+                            <td>Bis ca. 65.000 €</td>
+                            <td><strong>Kindergeld</strong> (3.108 €) ist wertvoller. Der Freibetrag kommt bei der
+                                Steuer nicht zum Zug.</td>
+                        </tr>
+                        <tr>
+                            <td>Gutverdiener (Sogenannte "Kipp-Grenze")</td>
+                            <td>Ca. 66.000 € bis 75.000 €</td>
+                            <td>Das Finanzamt gewährt den <strong>Freibetrag</strong> und zahlt die verbleibende kleine
+                                Steuererstattungs-Differenz aus.</td>
+                        </tr>
+                        <tr>
+                            <td>Einkommensstarke Haushalte (Spitzensteuersatz)</td>
+                            <td>Über 120.000 €</td>
+                            <td>Der massive <strong>Kinderfreibetrag</strong> lohnt sich voll (= maximale Ersparnis).
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="section-kiza">
+            <h2>Extra: Der Kinderzuschlag (KiZ) für Geringverdiener 2026</h2>
+            <p>Für Elternteile, die zwar ihr eigenes Überleben finanzieren können, deren Gehalt aber nicht reicht, um
+                auch alle Bedürfnisse der Kinder voll zu decken, zahlt die Familienkasse zusätzlich zum Kindergeld den
+                sogenannten Kinderzuschlag (Zuschlag für Familien mit kleinen Einkommen).</p>
+            <p>Dieser kann im Jahr 2026 <strong>bis zu 297 Euro pro Kind und Monat</strong> betragen. Zusammen mit den
+                259 Euro Kindergeld fließen also bis zu 556 Euro monatlich pro Kind an die Familie. Voraussetzung dafür
+                ist ein Mindestbruttoeinkommen der Eltern (Alleinerziehende 600 €, Paare 900 €), allerdings ohne
+                Anspruch auf komplettes Bürgergeld. Oft öffnet der genehmigte Kinderzuschlag auch parallel sofort die
+                Türen zu weiteren Wohltaten, wie etwa der Befreiung von Kita-Gebühren oder dem Schulbedarfspaket
+                ("Leistungen für Bildung und Teilhabe").</p>
+        </section>
+
+        <!-- FAQ SECTION — siempre 5 preguntas -->
+        <section id="faq">
+            <h2>Häufige Fragen (FAQ) zu Kindergeld und Freibeträgen</h2>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Wem steht der Kinderfreibetrag bei geschiedenen
+                        Eltern zu?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Der Gesetzgeber teilt fair: Bei getrenntlebenden oder
+                            geschiedenen Eltern steht grundsätzlich jedem Elternteil genau die Hälfte (4.878 Euro) zu,
+                            das sogenannte Halbteilungsprinzip. Zahlt ein Elternteil jedoch seine gesetzliche
+                            Unterhaltspflicht zu weniger als 75 Prozent, kann der alleinerziehende betreuende Elternteil
+                            auch den vollen 100% Freibetrag auf sich übertragen lassen.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Wirkt der Kinderfreibetrag auch bei
+                        Solidaritätszuschlag und Kirchensteuer?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Ja, und das ist extrem wichtig! Selbst wenn die Günstigerprüfung
+                            ergibt, dass für Sie das Kindergeld besser ist und der Kinderfreibetrag für die reine
+                            Einkommensteuer verpufft: Für die Berechnung der Kirchensteuer und des Solidaritätszuschlags
+                            wird der Kinderfreibetrag vom Finanzamt trotzdem immer und bei jedem Einkommen stur
+                            abgezogen. Er spart dort also immer Geld.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Zahlt die Familienkasse ab dem 25. Geburtstag
+                        noch, wenn das Studium länger dauert?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Nein, das Gesetz kennt hier absolut keine Gnade. Egal, ob das
+                            Staatsexamen erst mit 26 ansteht oder man zwei Semester wegen Krankheit verloren hat – mit
+                            Vollendung des 25. Lebensjahres (am Tag davor!) endet der Anspruch auf Kindergeld
+                            unwiderruflich. Ausnahmen gewährt der Staat nur bei gesetzlich anerkannten schweren
+                            Behinderungen, die vor dem 25. Lebensjahr eintraten.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Muss ich Kindergeld zurückzahlen, wenn der
+                        Freibetrag besser war?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Keine Sorge, Sie müssen niemals eine Überweisung an die
+                            Familienkasse tätigen. Das Finanzamt verrechnet die Summen rein intern auf dem
+                            Steuerbescheid. Wenn der Freibetrag besser ist (ergibt z.B. 4000 € Ersparnis), wird das
+                            bereits das ganze Jahr über konsumierte Kindergeld (3.108 €) von dieser Steuergutschrift
+                            abgezogen. Die restlichen knapp 900 Euro bekommen Sie als Überweisung überwiesen.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Beinhaltet der Kinderfreibetrag auch
+                        Ausbildungskosten?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Ja, faktisch ist es sogar ein "Doppel-Freibetrag". Die
+                            Gesamtsumme von 9.756 Euro besteht zu einem Drittel aus dem sogenannten BEA-Freibetrag
+                            (Betreuungs-, Erziehungs- und Ausbildungsbedarf) in Höhe von 2.928 Euro. Ob Sie dieses Geld
+                            tatsächlich beim Vorlesen oder Vokabelnpauken ausgeben, fragt der Staat nicht ab – es ist
+                            eine absolute Jahres-Pauschale ohne Belegnachweis.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </article>
+</main>
+
+<!-- Schema.org Article -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Kinderfreibetrag 2026 vs. Kindergeld: Alles zur Günstigerprüfung",
+  "description": "Kindergeld (259 €) oder Kinderfreibetrag (9.756 €)? So funktioniert die automatische Günstigerprüfung 2026 durch das Finanzamt und der Kiza (297 €).",
+  "author": { "@type": "Organization", "name": "Rechner-Online.info" },
+  "datePublished": "2026-02-24",
+  "dateModified": "2026-02-24"
+}
+</script>
+
+<!-- Schema.org FAQPage -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Wem steht der Kinderfreibetrag bei geschiedenen Eltern zu?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Der Gesetzgeber teilt fair: Bei getrenntlebenden oder geschiedenen Eltern steht grundsätzlich jedem Elternteil genau die Hälfte (4.878 Euro) zu, das sogenannte Halbteilungsprinzip. Zahlt ein Elternteil jedoch seine gesetzliche Unterhaltspflicht zu weniger als 75 Prozent, kann der alleinerziehende betreuende Elternteil auch den vollen 100% Freibetrag auf sich übertragen lassen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Wirkt der Kinderfreibetrag auch bei Solidaritätszuschlag und Kirchensteuer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja, und das ist extrem wichtig! Selbst wenn die Günstigerprüfung ergibt, dass für Sie das Kindergeld besser ist und der Kinderfreibetrag für die reine Einkommensteuer verpufft: Für die Berechnung der Kirchensteuer und des Solidaritätszuschlags wird der Kinderfreibetrag vom Finanzamt trotzdem immer und bei jedem Einkommen stur abgezogen. Er spart dort also immer Geld."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Zahlt die Familienkasse ab dem 25. Geburtstag noch, wenn das Studium länger dauert?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nein, das Gesetz kennt hier absolut keine Gnade. Egal, ob das Staatsexamen erst mit 26 ansteht oder man zwei Semester wegen Krankheit verloren hat – mit Vollendung des 25. Lebensjahres (am Tag davor!) endet der Anspruch auf Kindergeld unwiderruflich. Ausnahmen gewährt der Staat nur bei gesetzlich anerkannten schweren Behinderungen, die vor dem 25. Lebensjahr eintraten."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Muss ich Kindergeld zurückzahlen, wenn der Freibetrag besser war?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Keine Sorge, Sie müssen niemals eine Überweisung an die Familienkasse tätigen. Das Finanzamt verrechnet die Summen rein intern auf dem Steuerbescheid. Wenn der Freibetrag besser ist (ergibt z.B. 4000 € Ersparnis), wird das bereits das ganze Jahr über konsumierte Kindergeld (3.108 €) von dieser Steuergutschrift abgezogen. Die restlichen knapp 900 Euro bekommen Sie als Überweisung überwiesen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Beinhaltet der Kinderfreibetrag auch Ausbildungskosten?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja, faktisch ist es sogar ein \"Doppel-Freibetrag\". Die Gesamtsumme von 9.756 Euro besteht zu einem Drittel aus dem sogenannten BEA-Freibetrag (Betreuungs-, Erziehungs- und Ausbildungsbedarf) in Höhe von 2.928 Euro. Ob Sie dieses Geld tatsächlich beim Vorlesen oder Vokabelnpauken ausgeben, fragt der Staat nicht ab – es ist eine absolute Jahres-Pauschale ohne Belegnachweis."
+      }
+    }
+  ]
+}
+</script>
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" class="site-logo" style="margin-bottom:var(--space-4)">
+          <span class="site-logo__icon">R</span>
+          <span>Rechner-Online</span>
+        </a>
+        <p>Kostenlose Online-Rechner für Gehalt, Steuern, Rente und Sozialversicherung in Deutschland. Alle Berechnungen basieren auf den aktuellen gesetzlichen Vorgaben für das Jahr 2026.</p>
+      </div>
+      <div>
+        <h4>Gehaltsrechner</h4>
+        <div class="site-footer__links">
+          <a href="/brutto-netto-rechner">Brutto-Netto-Rechner</a>
+          <a href="/gehaltsrechner-arbeitgeber">Arbeitgeberrechner</a>
+          <a href="/geldwerter-vorteil">Firmenwagenrechner</a>
+          <a href="/teilzeitrechner">Teilzeitrechner</a>
+          <a href="/kurzarbeitergeld">Kurzarbeitergeld</a>
+          <a href="/pendlerpauschale">Pendlerpauschale</a>
+          <a href="/elterngeldrechner">Elterngeldrechner</a>
+        </div>
+      </div>
+      <div>
+        <h4>Rente &amp; Soziales</h4>
+        <div class="site-footer__links">
+          <a href="/rentenrechner">Rentenrechner</a>
+          <a href="/rentenpunkte">Rentenpunkte</a>
+          <a href="/riester-rente">Riester-Rente</a>
+          <a href="/witwenrente">Witwenrente</a>
+          <a href="/arbeitslosengeld-rechner">ALG I Rechner</a>
+          <a href="/buergergeld-rechner">Bürgergeld</a>
+        </div>
+      </div>
+      <div>
+        <h4>Studium &amp; mehr</h4>
+        <div class="site-footer__links">
+          <a href="/bafoeg-rechner">BAföG-Rechner</a>
+          <a href="/bafoeg-rueckzahlung">BAföG-Rückzahlung</a>
+          <a href="/grundsicherung">Grundsicherung</a>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>&copy; 2026 Rechner-Online.info &mdash; Alle Angaben ohne Gewähr</span>
+      <div class="site-footer__legal">
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

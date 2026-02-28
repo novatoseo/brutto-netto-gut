@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gesetzliche Rentenversicherung 2026: Formel, Rentenpunkte & Abzüge | Rechner-Online.info</title>
+  <meta name="description" content="Wie berechne ich meine Rente? Alle Infos zur Rentenversicherung 2026: Die 4-Faktoren-Rentenformel der DRV, Rentenwert (39,32 €) und Renteneintrittsalter.">
+  <link rel="canonical" href="https://bruttonetto-sigma.vercel.app/wiki/rentenversicherung">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Gesetzliche Rentenversicherung 2026: Formel, Rentenpunkte & Abzüge | Rechner-Online.info">
+  <meta property="og:description" content="Wie berechne ich meine Rente? Alle Infos zur Rentenversicherung 2026: Die 4-Faktoren-Rentenformel der DRV, Rentenwert (39,32 €) und Renteneintrittsalter.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+<link rel="stylesheet" href="/css/bundle.css">
+
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<header class="site-header" role="banner">
+  <div class="container">
+    <div class="site-header__inner">
+      <a href="/" class="site-logo" aria-label="Rechner-Online.info Startseite">
+        <span class="site-logo__icon">R</span>
+        <span>Rechner-Online<span class="site-logo__year">2026</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <nav class="main-nav" role="navigation" aria-label="Hauptnavigation">
+        <a href="/" class="main-nav__link ">Startseite</a>
+        <a href="/brutto-netto-rechner" class="main-nav__link ">Gehaltsrechner</a>
+        <a href="/geldwerter-vorteil" class="main-nav__link ">Firmenwagen</a>
+        <a href="/teilzeitrechner" class="main-nav__link ">Teilzeit</a>
+        <a href="/arbeitslosengeld-rechner" class="main-nav__link ">ALG I</a>
+        <a href="/rentenrechner" class="main-nav__link ">Rente</a>
+        <a href="/blog" class="main-nav__link ">Blog</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   UI UTILITIES — Shared UI helpers for all calculator pages
+   ══════════════════════════════════════════════════════════ */
+
+const RechnerUI = (() => {
+  'use strict';
+
+  // ── Helpers ──
+  const escapeHTML = (str) => String(str).replace(/[&<>'"]/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  }[char] || char));
+
+  // ── Mobile Navigation ──
+  function initNav() {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.querySelector('.main-nav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', nav.classList.contains('open'));
+      });
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+          nav.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  }
+
+  // ── FAQ Accordion ──
+  function initFAQ() {
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const answer = item.querySelector('.faq-answer');
+        const isOpen = item.classList.contains('open');
+
+        // Close all others
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          if (openItem !== item) {
+            openItem.classList.remove('open');
+            openItem.querySelector('.faq-answer').style.maxHeight = '0';
+          }
+        });
+
+        if (isOpen) {
+          item.classList.remove('open');
+          answer.style.maxHeight = '0';
+        } else {
+          item.classList.add('open');
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+      });
+    });
+  }
+
+  // ── Number Input Formatting ──
+  function initEuroInputs() {
+    document.querySelectorAll('.form-input[data-type="euro"]').forEach(input => {
+      input.addEventListener('blur', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val) && val > 0) {
+          input.value = val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      });
+      input.addEventListener('focus', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val)) {
+          input.value = val.toString().replace('.', ',');
+        }
+      });
+    });
+  }
+
+  /** Parse German number format (1.234,56 → 1234.56) */
+  function parseGermanNumber(str) {
+    if (typeof str === 'number') return str;
+    if (!str) return 0;
+
+    let s = str.toString().trim();
+
+    // If it has a comma, treat as German format.
+    if (s.includes(',')) {
+      return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    // If it has NO comma, check dots
+    const dotCount = (s.match(/\./g) || []).length;
+    if (dotCount > 1) {
+      // Multiple dots (e.g., 1.234.567) -> treat as thousand separators
+      return parseFloat(s.replace(/\./g, '')) || 0;
+    } else if (dotCount === 1) {
+      // Single dot. Is it a decimal or thousand separator?
+      const parts = s.split('.');
+      if (parts[1].length === 3) {
+        // "1.234" -> exactly 3 digits after dot, treat as thousand separator
+        return parseFloat(s.replace('.', '')) || 0;
+      }
+      // "1234.56" -> otherwise, treat as English decimal dot
+      return parseFloat(s) || 0;
+    }
+
+    // No dots, no commas
+    return parseFloat(s) || 0;
+  }
+
+  // ── Donut Chart ──
+  /**
+   * Draw a donut chart using SVG.
+   * @param {string} containerId - ID of the container element
+   * @param {Array} segments - [{label, value, color}]
+   * @param {string} centerText - Text to show in center
+   */
+  function drawDonut(containerId, segments, centerText, centerLabel) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const total = segments.reduce((sum, s) => sum + s.value, 0);
+    if (total <= 0) {
+      container.innerHTML = '<p style="text-align:center;color:var(--color-text-muted);padding:2rem;">Bitte Bruttoeinkommen eingeben</p>';
+      return;
+    }
+
+    const size = 200;
+    const cx = size / 2, cy = size / 2;
+    const outerR = 90, innerR = 60;
+    const gap = 0.02; // gap between segments in radians
+
+    let currentAngle = 0;
+    let paths = '';
+
+    segments.forEach(seg => {
+      if (seg.value <= 0) return;
+      const fraction = seg.value / total;
+      const startAngle = currentAngle + gap / 2;
+      const endAngle = currentAngle + fraction * Math.PI * 2 - gap / 2;
+
+      if (endAngle - startAngle < 0.01) {
+        currentAngle += fraction * Math.PI * 2;
+        return;
+      }
+
+      const x1o = cx + outerR * Math.cos(startAngle);
+      const y1o = cy + outerR * Math.sin(startAngle);
+      const x2o = cx + outerR * Math.cos(endAngle);
+      const y2o = cy + outerR * Math.sin(endAngle);
+      const x1i = cx + innerR * Math.cos(endAngle);
+      const y1i = cy + innerR * Math.sin(endAngle);
+      const x2i = cx + innerR * Math.cos(startAngle);
+      const y2i = cy + innerR * Math.sin(startAngle);
+
+      const largeArc = fraction > 0.5 ? 1 : 0;
+
+      const safeLabelTooltip = escapeHTML(`${seg.label}: ${Steuer2026.formatEuro(seg.value)}`);
+      paths += `<path d="M ${x1o} ${y1o} A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2o} ${y2o} L ${x1i} ${y1i} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x2i} ${y2i} Z" fill="${seg.color}" opacity="0.9"><title>${safeLabelTooltip}</title></path>`;
+
+      currentAngle += fraction * Math.PI * 2;
+    });
+
+    container.innerHTML = `
+      <div class="donut-chart">
+        <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Gehaltsaufteilung">
+          ${paths}
+        </svg>
+        <div class="donut-chart__center">
+          <div class="donut-chart__center-value">${escapeHTML(centerText)}</div>
+          <div class="donut-chart__center-label">${escapeHTML(centerLabel || '')}</div>
+        </div>
+      </div>
+    `;
+
+    // Legend
+    const legendHTML = segments.filter(s => s.value > 0).map(s =>
+      `<span class="chart-legend__item"><span class="chart-legend__dot" style="background:${s.color}"></span>${escapeHTML(s.label)}</span>`
+    ).join('');
+
+    // Insert legend after chart
+    const legendEl = container.parentElement.querySelector('.chart-legend');
+    if (legendEl) legendEl.innerHTML = legendHTML;
+  }
+
+  // ── Form Binding Helper ──
+  /**
+   * Collect all form values from a calculator form.
+   * Uses data-field attributes on inputs.
+   */
+  function collectFormValues(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return {};
+    const values = {};
+    form.querySelectorAll('[data-field]').forEach(el => {
+      const field = el.dataset.field;
+      const type = el.dataset.type || 'text';
+
+      if (el.type === 'radio') {
+        if (el.checked) values[field] = type === 'number' ? parseFloat(el.value) : el.value;
+      } else if (el.type === 'checkbox') {
+        values[field] = el.checked;
+      } else if (type === 'euro' || type === 'number') {
+        values[field] = parseGermanNumber(el.value);
+      } else if (type === 'percent') {
+        values[field] = parseGermanNumber(el.value) / 100;
+      } else {
+        values[field] = el.value;
+      }
+    });
+    return values;
+  }
+
+  /**
+   * Bind onChange/onInput to all form fields and trigger a callback.
+   * Uses Debounce to prevent Main Thread blocking on complex calculations.
+   */
+  function bindCalculation(formId, callback) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let debounceTimer;
+
+    const handler = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const values = collectFormValues(formId);
+        try {
+          callback(values);
+        } catch (e) {
+          console.error('Calculation error:', e);
+        }
+      }, 250); // 250ms debounce
+    };
+
+    form.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    // Initial calculation (sync)
+    const initialValues = collectFormValues(formId);
+    try {
+      callback(initialValues);
+    } catch (e) {
+      console.error('Initial calculation error:', e);
+    }
+  }
+
+  // ── Smooth Number Animation ──
+  function animateValue(elementId, newValue, duration = 300) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.textContent = Steuer2026.formatEuro(newValue);
+  }
+
+  // ── Init All ──
+  function init() {
+    initNav();
+    initFAQ();
+    initEuroInputs();
+  }
+
+  // Auto-init on DOMContentLoaded
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', init);
+  }
+
+  return {
+    init,
+    initNav,
+    initFAQ,
+    parseGermanNumber,
+    drawDonut,
+    collectFormValues,
+    bindCalculation,
+    animateValue,
+    formatEuro: (n) => Steuer2026.formatEuro(n),
+  };
+})();
+
+if (typeof window !== 'undefined') window.RechnerUI = RechnerUI;
+
+</script>
+<main id="main-content">
+    <article class="container article-content">
+        <header class="article-header">
+            <h1>Gesetzliche Rentenversicherung 2026: Rentenformel, Abzüge & Rentenpunkte extrem leicht erklärt</h1>
+            <p class="article-intro">Jeden Monat überweist der Arbeitgeber zwangsweise fast 20 Prozent Ihres
+                Bruttogehalts an die Deutschen Sozialkassen zur Sicherung des "Generationenvertrags". Millionen
+                Angestellte blicken jedes Jahr auf den Brief der DRV (Deutsche Rentenversicherung) wie auf ein
+                unlösbares Mathematik-Rätsel. Dabei lässt sich die komplexe staatliche Rentenauszahlung am Ende nur auf
+                vier stahlharte Faktoren einer unfassbar simplen Formel zusammenbrechen.</p>
+        </header>
+
+        <!-- QUICK-ANSWER BOX (para Featured Snippet) -->
+        <div class="info-box info-box--highlight">
+            <p><strong>Wie berechnet sich die Rente (Rentenformel)?</strong><br>
+                Die monatliche Brutto-Auszahlung der Rente berechnet sich bindend nach einer gesetzlichen
+                4-Faktoren-Formel: <strong>Entgeltpunkte × Zugangsfaktor × Rentenartfaktor × aktueller Rentenwert =
+                    Monatsrente.</strong> Sie sammeln für jedes Arbeitsjahr mit Durchschnittsgehalt hart exakt einen
+                Entgeltpunkt. Im Jahr 2026 bewertet die Regierung jeden einzelnen dieser mühsam ersparten Rentenpunkte
+                mit einem gesetzlichen Eurowert (Rentenwert) von exakt kalkulierten <strong>39,32 Euro</strong> brutto
+                für den endgültigen Ruhestandszahltag in Ost und West einheitlich.</p>
+        </div>
+
+        <!-- INHALTSVERZEICHNIS (Table of Contents) -->
+        <nav class="toc" aria-label="Inhaltsverzeichnis">
+            <h2>Inhaltsverzeichnis</h2>
+            <ol>
+                <li><a href="#section-formel">1. Die Rentenformel der DRV komplett geknackt</a></li>
+                <li><a href="#tabelle-punkte">2. Tabelle: So viele Rentenpunkte bringt Ihr Jahresgehalt</a></li>
+                <li><a href="#tabelle-altersgrenze">3. Tabelle: Die Regelaltersgrenze nach Geburtsjahr</a></li>
+                <li><a href="#section-abzuege">4. Warnung aus der Praxis: KV und PV zehren an der Rente</a></li>
+                <li><a href="#section-renteninfo">5. Der Rentenbescheid: Darum sinkt die Prognose oft</a></li>
+            </ol>
+        </nav>
+
+        <!-- CONTENT SECTIONS -->
+
+        <section id="section-formel">
+            <h2>Die Rentenformel der DRV komplett geknackt</h2>
+            <p>Vergessen Sie gigantische Excel-Mappen. Wenn das Rathaus Ihnen am Tag X die Rentenurkunde ausdruckt,
+                multipliziert der DRV-Großrechner ausnahmslos vier festgelegte Staatsvariablen stupide miteinander.
+                Fällt einer auf 0, ist alles verloren.</p>
+
+            <h3>Die vier Bestandteile (EP × ZF × RAF × aRW):</h3>
+            <ul>
+                <li><strong>Die Entgeltpunkte (EP) "Das Bankkonto":</strong> Der Motor der Gleichung. Wenn Sie ein
+                    Kalenderjahr absolut punktgenau exakt den Durchschnittslohn aller Deutschen verdienten (2026
+                    vorläufig kalkuliert stramme: 48.024 Euro brutto je Bundesbürger), belohnt Sie der Rentomat im
+                    Keller in Berlin exakt mit 1,0000 sogenannten "Rentenpunkten". Ein Großkopferter CEO mit 96.000 €
+                    Gehalt staubt dicke 2 Punkte ab, eine extrem massive Teilzeitkraft krallt sich hart nur 0,5 Punkte
+                    ins Depot.</li>
+                <li><strong>Der Zugangsfaktor (ZF) "Die Strafgebühr":</strong> Wer sich absolut gesetzestreu bis zur
+                    steifen Regelaltersgrenze (Oft schon glatte 67 Jahre!) durchquält und arbeitet, für den steht dieser
+                    Faktor eiskalt auf dem Multiplikator 1,0. Wer absolut keinen Bock mehr auf Arbeit hat und bereits 24
+                    Monate viel früher in Rente rutscht aus Bequemlichkeit, dem verpasst der Faktor gnadenlos starke
+                    Abzüge (0,3 % lebenslange Strafe pro verdammten vorzeitigem Monat). Der Faktor sinkt dann z.B. auf
+                    0,928 ab. Und das radikal bis in den Tod!</li>
+                <li><strong>Der Rentenartfaktor (RAF) "Der Sozialkatalog":</strong> Bekommen Sie die volle
+                    Standard-Altersrente ausgezahlt, ist dieser Wert ein solider Faktor von 1,0. Sind Sie tragischer
+                    Witwer am Grab der Frau, rechnet der RAF die Auszahlung massiv runter, als Witwenrente meist stur
+                    auf den Faktor 0,55 oder 0,60 heruntergeschmolzen. Erwerbsminderungsrentner (komplett arbeitsunfähig
+                    durch harte Chemotherapie oder Unfall) erhalten den Gnaden-Faktor 1,0 zurück.</li>
+                <li><strong>Der aktuelle Rentenwert (aRW) "Das Inflations-Update":</strong> Der von Politikern im
+                    Bundestag per Faustschlag beschlossene Euro-Wert. Ab 1. Juli jedes Jahres hebt (oder historisch
+                    hält) der Bundeseinheitswert die Eurosumme. Im Jahr 2026 wirft ein hart erkämpfter gesammelter Punkt
+                    der Jugend am Ende <strong>39,32 Euro brutto</strong> Bar-Auszahlung für den Briefkasten monatlich
+                    ab (Einheitlich, die Ost-West-Spaltung ist historisch besiegt einkassiert).</li>
+            </ul>
+        </section>
+
+        <!-- INTERNAL LINK BOX -->
+        <div class="info-box info-box--cta">
+            <p><strong>Wo stehe ich? Den Wert der eigenen Punkte live errechnen:</strong> Sie haben Ihren Rentenbescheid
+                mit z. B. exakt "42,7523 erworbenen Entgeltpunkten" in der Hand? Nutzen Sie umgehend unseren exzellenten
+                <a href="/rentenpunkte-rechner">Rentenpunkte-Rechner</a> und wir simulieren Ihnen in zwei Sekunden auf
+                den Cent, wie hoch Ihre Bruttorente ohne Tricks heute stünde.</p>
+        </div>
+
+        <section id="tabelle-punkte">
+            <h2>Tabelle: So viele Entgeltpunkte bringt Ihr Jahresgehalt (Status 2026)</h2>
+            <p>Die Formel ist simpel: Eigenes Jahresbrutto geteilt durch Durchschnittsentgelt der Gesellschaft (2026:
+                48.024 Euro). Ein Extrem-Deckel blockiert die Reichen (Beitragsbemessungsgrenze der DRV kappt ab meist
+                rd. 91.000 Euro in West strikt jeden Punktzuwachs).</p>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Bruttogehalt pro Monat</th>
+                            <th>Jahres-Brutto</th>
+                            <th>Ertrag an Entgeltpunkten für die Akte (EP)</th>
+                            <th>Späterer Renten-Wert in Bar für dieses 1 Jahr Arbeit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1.800 € (Niedriglohn)</td>
+                            <td>21.600 €</td>
+                            <td><strong>ca. 0,4498 Punkte</strong></td>
+                            <td><strong>ca. 17,68 €</strong> Rentenanspruch fürs Leben</td>
+                        </tr>
+                        <tr>
+                            <td>3.000 €</td>
+                            <td>36.000 €</td>
+                            <td><strong>ca. 0,7496 Punkte</strong></td>
+                            <td><strong>ca. 29,47 €</strong> Rentenanspruch fürs Leben</td>
+                        </tr>
+                        <tr>
+                            <td>4.002 € (Durchschnitt)</td>
+                            <td>48.024 €</td>
+                            <td><strong>exakt 1,0000 Punkte</strong></td>
+                            <td><strong>exakt 39,32 €</strong> Rentenanspruch fürs Leben</td>
+                        </tr>
+                        <tr>
+                            <td>6.000 € (Sehr Gut)</td>
+                            <td>72.000 €</td>
+                            <td><strong>ca. 1,4992 Punkte</strong></td>
+                            <td><strong>ca. 58,95 €</strong> Rentenanspruch fürs Leben</td>
+                        </tr>
+                        <tr>
+                            <td>10.000 € (Spitzenverdiener)</td>
+                            <td>120.000 € (Deckelung!)</td>
+                            <td><strong>max. ca. 1,8850 Punkte (Gedeckelt)</strong></td>
+                            <td><strong>ca. 74,11 € (absolutes Limit pro Jahr)</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><em>(Beispiel rechnet mit dem vereinheitlichten vorläufigen Durchschnittsentgelt Bund nach der
+                    Trennungsaufhebung Ost/West 2024/25. Werte weichen durch amtliche End-Feststellungen marginal oft in
+                    den Nachkommastellen noch ab.)</em></p>
+        </section>
+
+        <section id="tabelle-altersgrenze">
+            <h2>Tabelle: Wann darf ich endgültig abschlagsfrei in Rente (Regelaltersgrenze)?</h2>
+            <p>Wer ohne auch nur einen Cent harten Multiplikator-Strafabzug den Lohn für sein Lebenswerk fordern will,
+                muss arbeiten, bis der Bundestag es durch Kalendervorgaben als rechtmäßig formiert verbucht. Das
+                berühmte Thema "Rente mit 67" ist ein drastischer Stufenplan. Er hängt brutal erbarmungslos rein am
+                Geburtsjahr des Arbeitnehmers.</p>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Geburtsjahrgang der Person</th>
+                            <th>Pünktlicher Renteneintritt bei glatten (Regelaltersgrenze)</th>
+                            <th>Abschlagfrei frühestens ab Monat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1958</td>
+                            <td>66 Jahre</td>
+                            <td>Geburtsmonat + 0 Monate im Folgejahr</td>
+                        </tr>
+                        <tr>
+                            <td>1959</td>
+                            <td>66 Jahre und 2 raue Monate</td>
+                            <td>Geburtsmonat Folgekalender + 2 Monate</td>
+                        </tr>
+                        <tr>
+                            <td>1961</td>
+                            <td>66 Jahre und 6 zähe Monate</td>
+                            <td>Geburtsmonat Folgekalender + 6 Monate</td>
+                        </tr>
+                        <tr>
+                            <td>1963</td>
+                            <td>66 Jahre und 10 quälende Monate</td>
+                            <td>Geburtsmonat Folgekalender + 10 Monate</td>
+                        </tr>
+                        <tr>
+                            <td><strong>1964 und jünger (alle!)</strong></td>
+                            <td><strong>Radikal fixiert auf genau 67 Jahre null Monate</strong></td>
+                            <td><strong>Vollendung glattes 67. Lebensjahr</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><em>Sonderregel "Besonders langjährig Versicherte" (oft falsch umschrieben als "Rente mit 63"): Wer
+                    brutale massiven 45 formellen Voll-Beitragsjahre nachweist (Einzahlung plus Kindererziehungsjahre),
+                    darf oft schon mit absolut glatten 65 Jahren straffrei, also hart ohne Abschläge eiskalt den Pinsel
+                    im Büro fallenlassen.</em></p>
+        </section>
+
+        <!-- INTERNAL LINK BOX -->
+        <div class="info-box info-box--cta">
+            <p><strong>Alle Rente-Szenarien direkt durchkalkulieren:</strong> Wann genau endet Ihr Job juristisch? Was
+                kostet Sie die teure Frührente an Straf-Abzügen aus dem eigenen Geldbeutel? Unser extrem massiver
+                Detailrechner liefert Datums-Aufstellungen – nutzen Sie den großen <a
+                    href="/rentenrechner">Rentenrechner</a> für Ihre individuelle Berufs-Timeline.</p>
+        </div>
+
+        <section id="section-abzuege">
+            <h2>Warnung aus der Praxis: KV, PV und Steuer zehren massiv an der Auszahlung</h2>
+            <p>Hunderttausende Briefe zieren deutsche Kühlschränke ("Ihre errechnete Altersrente beträgt: 1.850 Euro").
+                Der verheerende Schock der Bürger ereilt sie am Auszahlungstag bei der Sparkasse: Auf dem Girokonto
+                schlagen oft nur erschütternde mühsame 1.500 Euro oder noch extremer weit weniger ein. Warum?</p>
+            <p>Die 1.850 Euro aus der Rentenformel sind de facto eiskalt immer "Brutto-Einnahmen". Auch der Rentner ist
+                keinesfalls von der deutschen Kostenfalle freigekauft. Vor der Überweisung greifen zwei Kassen brutal
+                zu, die Einzugsermächtigung der DRV holt direkt ab:</p>
+            <ul>
+                <li><strong>Gesetzliche Krankenversicherung (KV):</strong> Rentner zahlen im Regelfall voll als
+                    "Krankenversicherte der Rentner" (KVdR) exakt die gesetzlichen 7,3 % KV-Satz plus den halben
+                    kassenindividuellen krummen Zusatzbeitrag komplett stumm aus ihrer Rente. Der Renten-Träger (DRV)
+                    agiert wie der alte Chef und schießt oft unbemerkt im Hintergrund die anderen echten zementierten 50
+                    % Arbeitgeberanteil dazu.</li>
+                <li><strong>Pflegeversicherung (PV):</strong> Da lacht die Kasse hart – den massiven vollumfänglichen
+                    satten Pflegeversicherungsbeitrag (ca. ab 3,6 %, oftmals als Kinderloser sogar fette
+                    Straf-<strong>4,2 % komplett privat ab dem 1. Euro</strong>) zahlt der hilflose Rentner absolut
+                    drastisch in kompletter Eigenregie. Die Rentengruppe in Berlin subventioniert die PV-Zahlung an den
+                    Staat um keinen blassen echten Cent extra!</li>
+            </ul>
+            <p><strong>Der ultimative Todesstoß für die Rentenkasse – Das Finanzamt:</strong> Und ab dem sogenannten
+                Kalenderjahr-Start 2005 (nachgeordnete schwebende Besteuerung) gilt formell extrem hart die volle
+                Steuerpflicht der Rentengeneration in brutalem Anstieg. Wer 2026 erstmals frischer Neu-Rentner wird,
+                muss einen voll absolut monströs fetten Batzen seiner kompletten dicken brutalen Rente
+                (steuerpflichtiger Anteil 2026 bei oft 85 bis voll abziehbare 86 %) dem gigantisch teuren vollen
+                Einkommensteuertarif aussetzen. Rentner müssen oft drastisch zehntausende Euro formale hohe Lohnsteuer
+                am Jahresende aus Reserven gnadenlos überweisen oder im Vorfeld massive Vorauszahlungen (Teilbescheide
+                im Vierteljahr) abstottern. Die Rente ist schon seit Jahrzehnten im Bund formal kein netto mehr!</p>
+        </section>
+
+        <!-- FAQ SECTION — siempre 5 preguntas -->
+        <section id="faq">
+            <h2>Häufige Fragen (FAQ) zur gesetzlichen Rente</h2>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Wann landen die wertvollen Gutschriften für harte
+                        Kindererziehung (Mütterrente) im Punktekonto?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Ein absolutes Goldstück des Sozialsystems! Der Staat schreibt
+                            einer Mutter für jedes nach 1991 geborene Kind gewaltige und dicke 3,0 volle Rentenpunkte
+                            (Wert am Ende knapp 118 € Extra-Montasrente ohne eigene Arbeit!) formell aus einem riesigen
+                            Steuertopf gut. Für ältere, oft benachteiligte Vor-1992-Geburten gab es 2019 endlich den
+                            großen Wurf in Etappen: Sie kassieren nun hart 2,5 Punkte nach der sogenannten "Mütterrente
+                            II"-Novelle. Das Geld pusht die Frauenaltersrente drastisch nach oben und schließt die
+                            Lohn-Erziehungslücken extrem rasant.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Gilt in der DDR verdientes Geld (oftmals
+                        Milliarden Mark ohne Westwert) heute überhaupt etwas?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Zweifelsfrei, die Deutsche Ämter haben hier sehr frühzeitig
+                            radikal gleichgeschaltet. Die in der Ost-SBZ oder sozialistischen DDR erwirtschafteten
+                            formellen brutalen Entgelte wurden bei der Renten-Wiedervereinigung in den 90ern durch
+                            kräftige extrem kompliziert verzehnfachte mathematische amtliche Werte-Faktoren offiziell an
+                            das West-Niveau eiskalt legal hochgewertet und normiert, um Altersarmut im Osten massiv zu
+                            unterbinden. Es gelten die offiziellen umgewandelten fiktiven ostdeutschen Entgeltpunkte im
+                            Bund heute 1:1 gleich viel wie ein harter Stuttgarter-Mercedes-West-Zähler.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Ist die berühmte Witwenrente formell endlich
+                        gekappt und wird eigenes Gehalt gnadenlos abgezogen?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">In der absolut teuren rauen echten Welt: Ein drastisches radikal
+                            JA. Erledigt die Witwe einen massiven harten Vollzeit-Gastro-Posten oder kassiert sie
+                            monatlich oft fette 2.000 € völlig eigene Rente nebenbei, kürzt ihr die Trägergesellschaft
+                            die gezahlte Trauer-Hinterbliebenenrente in gigantischem drastischem Umfang teuer eiskalt
+                            stark gnadenlos ab bis im extremen Ernstfall absolut brutal oft auf den radikal gestutzten
+                            Betrag exakt 0,00 Euro. Hohe eigene brutale Existenz- und Einkommen unterliegen aus dem Topf
+                            der Allgemeinheit einer harten sturen echten Einkommensanrechnung nach fixen
+                            Freibetrags-Regeln des Sozialgesetzbuches!</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Kann ich den Strafabzug (0,3 % im Monat) bei
+                        extrem verfrühter Rente mit eigenen Bar-Ersparnissen abkaufen?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Ja, ein genial legaler Renten-Insider-Trick des SGB! Wenn Sie per
+                            se ab Alter 50 eiskalt durch dicke Extrazahlungen im Büro festplanen, den Stift mit 63 früh
+                            wegzuwerfen, können Sie den amtlichen DRV-Todesabschlag vom harten Rechner-Faktor von bis zu
+                            max 14,4 Prozent an Strafe oft völlig aushebeln! Sie dürfen in den Jahren zuvor zehntausende
+                            teure Euro rein privat in extremen Bar-Auszahlungen auf ein DRV-Sonntags-Konto zur reinen
+                            legalen "Abschlags-Abkaufung" aus Spargeldern freiwillig dick und unaufhaltsam einkassieren
+                            lassen. Das absolut Geniale: 100 % jener extrem monströsen Zahlungen für das Amt dürfen
+                            eiskalt komplett steuerlich sofort als fettes massives Werbekosten-Sonderabzugs-Paket vom
+                            brutto beim Finanzamt rabattiert und storniert werden!</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Was zeigt die berühmte gelbe Brief
+                        "Renteninformation" wirklich für Summen?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Die gigantische dicke fette Prognosesumme, z.B. dicke
+                            verheißungsvolle 1.950 Euro hochgerechnet im unteren Text, grenzt an starr simulierte
+                            mathematische naive Fiktion des reinen Amts! Es ist der extrem simple drastische Traum, dass
+                            man ohne Pause im puren Vollzeittakt mit exakt identischem brutto-Durchschnittssatz wie
+                            extrem teuer in den letzten dicken kalten 5 Arbeits-Jahren ausnahmslos unendlich stupide
+                            exakt weiterarbeitet formell bis in das sture starre Alter von festen glatten 67 Jahren der
+                            Verrentung – absolut bar jeder Garantie auf Inflation oder fette Abschlag-Krankheits-Pech in
+                            der eigenen brutalen Arbeitslosen-Historie. Die einzig völlig nackte bittere Realität auf
+                            diesem Papierblatt der Behörde ist der oft viel drastisch magerere kalte Mittel-Wert im
+                            Brief ("Rente für heute ohne eine Sekunde mehr Büro"): Diese Punkte sind legal erworben für
+                            das Sparbuch bereits in Bar unkaputtbar fest einbetoniert auf dem Punktekonto.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </article>
+</main>
+
+<!-- Schema.org Article -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Gesetzliche Rentenversicherung 2026: Rentenformel, Abzüge & Rentenpunkte extrem leicht erklärt",
+  "description": "Wie berechne ich meine Rente? Alle Infos zur Rentenversicherung 2026: Die 4-Faktoren-Rentenformel der DRV, Rentenwert (39,32 €) und Renteneintrittsalter.",
+  "author": { "@type": "Organization", "name": "Rechner-Online.info" },
+  "datePublished": "2026-02-24",
+  "dateModified": "2026-02-24"
+}
+</script>
+
+<!-- Schema.org FAQPage -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Wann landen die wertvollen Gutschriften für harte Kindererziehung (Mütterrente) im Punktekonto?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ein absolutes Goldstück des Sozialsystems! Der Staat schreibt einer Mutter für jedes nach 1991 geborene Kind gewaltige und dicke 3,0 volle Rentenpunkte (Wert am Ende knapp 118 € Extra-Montasrente ohne eigene Arbeit!) formell aus einem riesigen Steuertopf gut. Für ältere, oft benachteiligte Vor-1992-Geburten gab es 2019 endlich den großen Wurf in Etappen: Sie kassieren nun hart 2,5 Punkte nach der sogenannten \"Mütterrente II\"-Novelle. Das Geld pusht die Frauenaltersrente drastisch nach oben und schließt die Lohn-Erziehungslücken extrem rasant."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Gilt in der DDR verdientes Geld (oftmals Milliarden Mark ohne Westwert) heute überhaupt etwas?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Zweifelsfrei, die Deutsche Ämter haben hier sehr frühzeitig radikal gleichgeschaltet. Die in der Ost-SBZ oder sozialistischen DDR erwirtschafteten formellen brutalen Entgelte wurden bei der Renten-Wiedervereinigung in den 90ern durch kräftige extrem kompliziert verzehnfachte mathematische amtliche Werte-Faktoren offiziell an das West-Niveau eiskalt legal hochgewertet und normiert, um Altersarmut im Osten massiv zu unterbinden. Es gelten die offiziellen umgewandelten fiktiven ostdeutschen Entgeltpunkte im Bund heute 1:1 gleich viel wie ein harter Stuttgarter-Mercedes-West-Zähler."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ist die berühmte Witwenrente formell endlich gekappt und wird eigenes Gehalt gnadenlos abgezogen?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In der absolut teuren rauen echten Welt: Ein drastisches radikal JA. Erledigt die Witwe einen massiven harten Vollzeit-Gastro-Posten oder kassiert sie monatlich oft fette 2.000 € völlig eigene Rente nebenbei, kürzt ihr die Trägergesellschaft die gezahlte Trauer-Hinterbliebenenrente in gigantischem drastischem Umfang teuer eiskalt stark gnadenlos ab bis im extremen Ernstfall absolut brutal oft auf den radikal gestutzten Betrag exakt 0,00 Euro. Hohe eigene brutale Existenz- und Einkommen unterliegen aus dem Topf der Allgemeinheit einer harten sturen echten Einkommensanrechnung nach fixen Freibetrags-Regeln des Sozialgesetzbuches!"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kann ich den Strafabzug (0,3 % im Monat) bei extrem verfrühter Rente mit eigenen Bar-Ersparnissen abkaufen?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja, ein genial legaler Renten-Insider-Trick des SGB! Wenn Sie per se ab Alter 50 eiskalt durch dicke Extrazahlungen im Büro festplanen, den Stift mit 63 früh wegzuwerfen, können Sie den amtlichen DRV-Todesabschlag vom harten Rechner-Faktor von bis zu max 14,4 Prozent an Strafe oft völlig aushebeln! Sie dürfen in den Jahren zuvor zehntausende teure Euro rein privat in extremen Bar-Auszahlungen auf ein DRV-Sonntags-Konto zur reinen legalen \"Abschlags-Abkaufung\" aus Spargeldern freiwillig dick und unaufhaltsam einkassieren lassen. Das absolut Geniale: 100 % jener extrem monströsen Zahlungen für das Amt dürfen eiskalt komplett steuerlich sofort als fettes massives Werbekosten-Sonderabzugs-Paket vom brutto beim Finanzamt rabattiert und storniert werden!"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Was zeigt die berühmte gelbe Brief \"Renteninformation\" wirklich für Summen?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Die gigantische dicke fette Prognosesumme, z.B. dicke verheißungsvolle 1.950 Euro hochgerechnet im unteren Text, grenzt an starr simulierte mathematische naive Fiktion des reinen Amts! Es ist der extrem simple drastische Traum, dass man ohne Pause im puren Vollzeittakt mit exakt identischem brutto-Durchschnittssatz wie extrem teuer in den letzten dicken kalten 5 Arbeits-Jahren ausnahmslos unendlich stupide exakt weiterarbeitet formell bis in das sture starre Alter von festen glatten 67 Jahren der Verrentung – absolut bar jeder Garantie auf Inflation oder fette Abschlag-Krankheits-Pech in der eigenen brutalen Arbeitslosen-Historie. Die einzig völlig nackte bittere Realität auf diesem Papierblatt der Behörde ist der oft viel drastisch magerere kalte Mittel-Wert im Brief (\"Rente für heute ohne eine Sekunde mehr Büro\"): Diese Punkte sind legal erworben für das Sparbuch bereits in Bar unkaputtbar fest einbetoniert auf dem Punktekonto."
+      }
+    }
+  ]
+}
+</script>
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" class="site-logo" style="margin-bottom:var(--space-4)">
+          <span class="site-logo__icon">R</span>
+          <span>Rechner-Online</span>
+        </a>
+        <p>Kostenlose Online-Rechner für Gehalt, Steuern, Rente und Sozialversicherung in Deutschland. Alle Berechnungen basieren auf den aktuellen gesetzlichen Vorgaben für das Jahr 2026.</p>
+      </div>
+      <div>
+        <h4>Gehaltsrechner</h4>
+        <div class="site-footer__links">
+          <a href="/brutto-netto-rechner">Brutto-Netto-Rechner</a>
+          <a href="/gehaltsrechner-arbeitgeber">Arbeitgeberrechner</a>
+          <a href="/geldwerter-vorteil">Firmenwagenrechner</a>
+          <a href="/teilzeitrechner">Teilzeitrechner</a>
+          <a href="/kurzarbeitergeld">Kurzarbeitergeld</a>
+          <a href="/pendlerpauschale">Pendlerpauschale</a>
+          <a href="/elterngeldrechner">Elterngeldrechner</a>
+        </div>
+      </div>
+      <div>
+        <h4>Rente &amp; Soziales</h4>
+        <div class="site-footer__links">
+          <a href="/rentenrechner">Rentenrechner</a>
+          <a href="/rentenpunkte">Rentenpunkte</a>
+          <a href="/riester-rente">Riester-Rente</a>
+          <a href="/witwenrente">Witwenrente</a>
+          <a href="/arbeitslosengeld-rechner">ALG I Rechner</a>
+          <a href="/buergergeld-rechner">Bürgergeld</a>
+        </div>
+      </div>
+      <div>
+        <h4>Studium &amp; mehr</h4>
+        <div class="site-footer__links">
+          <a href="/bafoeg-rechner">BAföG-Rechner</a>
+          <a href="/bafoeg-rueckzahlung">BAföG-Rückzahlung</a>
+          <a href="/grundsicherung">Grundsicherung</a>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>&copy; 2026 Rechner-Online.info &mdash; Alle Angaben ohne Gewähr</span>
+      <div class="site-footer__legal">
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

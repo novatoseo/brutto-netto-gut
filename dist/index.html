@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rechner-Online.info — Kostenlose Finanzrechner 2026 für Deutschland</title>
+  <meta name="description" content="Brutto-Netto-Rechner, Gehaltsrechner, Rentenrechner und más — kostenlos und aktuell für 2026.">
+  <link rel="canonical" href="https://bruttonetto-sigma.vercel.app">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Rechner-Online.info — Kostenlose Finanzrechner 2026 für Deutschland">
+  <meta property="og:description" content="Brutto-Netto-Rechner, Gehaltsrechner, Rentenrechner und más — kostenlos und aktuell für 2026.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+<link rel="stylesheet" href="/css/bundle.css">
+
+  </style>
+</head>
+<body>
+<body>
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<header class="site-header" role="banner">
+  <div class="container">
+    <div class="site-header__inner">
+      <a href="/" class="site-logo" aria-label="Rechner-Online.info Startseite">
+        <span class="site-logo__icon">R</span>
+        <span>Rechner-Online<span class="site-logo__year">2026</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <nav class="main-nav" role="navigation" aria-label="Hauptnavigation">
+        <a href="/" class="main-nav__link active">Startseite</a>
+        <a href="/brutto-netto-rechner" class="main-nav__link ">Gehaltsrechner</a>
+        <a href="/geldwerter-vorteil" class="main-nav__link ">Firmenwagen</a>
+        <a href="/teilzeitrechner" class="main-nav__link ">Teilzeit</a>
+        <a href="/arbeitslosengeld-rechner" class="main-nav__link ">ALG I</a>
+        <a href="/rentenrechner" class="main-nav__link ">Rente</a>
+        <a href="/blog" class="main-nav__link ">Blog</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   STEUER-CONSTANTS — Datos Fiscales y Tarifas
+   ══════════════════════════════════════════════════════════ */
+
+const SteuerConstants = (() => {
+    'use strict';
+
+    const CONST = Object.freeze({
+        YEAR: 2026,
+
+        // Grundfreibetrag §32a EStG
+        GRUNDFREIBETRAG: 12348,
+
+        // Kinderfreibetrag
+        KINDERFREIBETRAG: 9756,
+
+        // Einkommensteuertarif §32a — zone boundaries
+        TARIF_ZONE2_BIS: 17005,
+        TARIF_ZONE3_BIS: 66760,
+        TARIF_ZONE4_BIS: 277825,
+
+        // Einkommensteuertarif §32a — coefficients
+        TARIF_ZONE2_A: 922.98,
+        TARIF_ZONE2_B: 1400,
+        TARIF_ZONE3_A: 181.19,
+        TARIF_ZONE3_B: 2397,
+        TARIF_ZONE3_C: 1025.38,
+        TARIF_ZONE4_SATZ: 0.42,
+        TARIF_ZONE4_ABZUG: 10636.31,
+        TARIF_ZONE5_SATZ: 0.45,
+        TARIF_ZONE5_ABZUG: 18971.06,
+
+        // Solidaritätszuschlag
+        SOLI_SATZ: 0.055,
+        SOLI_FREIGRENZE: 18130,
+        SOLI_FREIGRENZE_VERHEIRATET: 36260,
+
+        // Kirchensteuer by Bundesland
+        KIRCHENSTEUER: {
+            'Baden-Württemberg': 0.08,
+            'Bayern': 0.08,
+            'Berlin': 0.09,
+            'Brandenburg': 0.09,
+            'Bremen': 0.09,
+            'Hamburg': 0.09,
+            'Hessen': 0.09,
+            'Mecklenburg-Vorpommern': 0.09,
+            'Niedersachsen': 0.09,
+            'Nordrhein-Westfalen': 0.09,
+            'Rheinland-Pfalz': 0.09,
+            'Saarland': 0.09,
+            'Sachsen': 0.09,
+            'Sachsen-Anhalt': 0.09,
+            'Schleswig-Holstein': 0.09,
+            'Thüringen': 0.09,
+        },
+
+        // ── Sozialversicherung 2026 ──
+        BBG_KV_MONAT: 5812.50,
+        BBG_RV_MONAT: 8450.00,
+
+        KV_SATZ: 0.146,
+        KV_ZUSATZ_DEFAULT: 0.029,
+        PV_SATZ: 0.036,
+        RV_SATZ: 0.186,
+        AV_SATZ: 0.026,
+
+        // Pflegeversicherung
+        PV_AN_RATE: {
+            kinderlos: 0.023,
+            kinder_1: 0.017,
+            kinder_2: 0.0145,
+            kinder_3: 0.012,
+            kinder_4: 0.0095,
+            kinder_5plus: 0.007,
+        },
+
+        PV_SACHSEN_AN_EXTRA: 0.005,
+        MINIJOB_GRENZE: 556,
+        VERSICHERUNGSPFLICHTGRENZE: 77400,
+        WERBUNGSKOSTEN_PAUSCHALE: 1230,
+        SONDERAUSGABEN_PAUSCHALE: 36,
+        VORSORGE_MAX_KV: 1900,
+        VORSORGE_MAX_KV_3: 3000,
+        MONTHS: 12,
+    });
+
+    const BUNDESLAENDER = [
+        'Baden-Württemberg', 'Bayern', 'Berlin', 'Brandenburg',
+        'Bremen', 'Hamburg', 'Hessen', 'Mecklenburg-Vorpommern',
+        'Niedersachsen', 'Nordrhein-Westfalen', 'Rheinland-Pfalz',
+        'Saarland', 'Sachsen', 'Sachsen-Anhalt',
+        'Schleswig-Holstein', 'Thüringen'
+    ];
+
+    function einkommensteuer(zvE) {
+        zvE = Math.floor(zvE);
+        if (zvE <= 0) return 0;
+
+        let est;
+        if (zvE <= CONST.GRUNDFREIBETRAG) {
+            est = 0;
+        } else if (zvE <= CONST.TARIF_ZONE2_BIS) {
+            const y = (zvE - CONST.GRUNDFREIBETRAG) / 10000;
+            est = (CONST.TARIF_ZONE2_A * y + CONST.TARIF_ZONE2_B) * y;
+        } else if (zvE <= CONST.TARIF_ZONE3_BIS) {
+            const z = (zvE - CONST.TARIF_ZONE2_BIS) / 10000;
+            est = (CONST.TARIF_ZONE3_A * z + CONST.TARIF_ZONE3_B) * z + CONST.TARIF_ZONE3_C;
+        } else if (zvE <= CONST.TARIF_ZONE4_BIS) {
+            est = CONST.TARIF_ZONE4_SATZ * zvE - CONST.TARIF_ZONE4_ABZUG;
+        } else {
+            est = CONST.TARIF_ZONE5_SATZ * zvE - CONST.TARIF_ZONE5_ABZUG;
+        }
+        return Math.floor(est);
+    }
+
+    return { CONST, BUNDESLAENDER, einkommensteuer };
+})();
+
+if (typeof window !== 'undefined') window.SteuerConstants = SteuerConstants;
+if (typeof module !== 'undefined') module.exports = SteuerConstants;
+
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   STEUERRECHNER 2026 — German Tax Calculation Engine
+   ══════════════════════════════════════════════════════════ */
+
+const Steuer2026 = (() => {
+  'use strict';
+
+  // Usar SteuerConstants global si existe, o local para Node
+  const st = typeof window !== 'undefined' ? window.SteuerConstants : require('./steuer-constants');
+  const CONST = st.CONST;
+  const einkommensteuer = st.einkommensteuer;
+  const BUNDESLAENDER = st.BUNDESLAENDER;
+
+  function lohnsteuer(params) {
+    const {
+      bruttoJahr,
+      steuerklasse = 1,
+      kirchensteuer = false,
+      bundesland = 'Nordrhein-Westfalen',
+      kinderfreibetrag = 0,
+      steuerfreibetrag = 0,
+      geldwerterVorteil = 0,
+    } = params;
+
+    const brutto = bruttoJahr + geldwerterVorteil * 12;
+    const isSplitting = steuerklasse === 3 || steuerklasse === 4;
+    const isPartnerLow = steuerklasse === 5;
+    const isStKl6 = steuerklasse === 6;
+
+    const werbungskosten = isStKl6 ? 0 : CONST.WERBUNGSKOSTEN_PAUSCHALE;
+    const sonderausgaben = isStKl6 ? 0 : CONST.SONDERAUSGABEN_PAUSCHALE;
+
+    const bbgRvJahr = CONST.BBG_RV_MONAT * 12;
+    const rvBrutto = Math.min(brutto, bbgRvJahr);
+    const vorsorgeRV = rvBrutto * (CONST.RV_SATZ / 2);
+
+    const bbgKvJahr = CONST.BBG_KV_MONAT * 12;
+    const kvBrutto = Math.min(brutto, bbgKvJahr);
+    const vorsorgeKV = kvBrutto * ((CONST.KV_SATZ + CONST.KV_ZUSATZ_DEFAULT) / 2);
+
+    const vorsorgepauschale = vorsorgeRV + vorsorgeKV;
+    let zvE = brutto - werbungskosten - sonderausgaben - vorsorgepauschale - steuerfreibetrag;
+    const kinderfreibetragJahr = kinderfreibetrag * CONST.KINDERFREIBETRAG;
+
+    let lstJahr;
+    if (steuerklasse === 3) {
+      zvE = Math.max(0, zvE);
+      lstJahr = einkommensteuer(zvE / 2) * 2;
+    } else if (steuerklasse === 5) {
+      zvE = Math.max(0, zvE);
+      lstJahr = einkommensteuer(zvE);
+    } else if (steuerklasse === 2) {
+      zvE = Math.max(0, zvE - 4260);
+      lstJahr = einkommensteuer(zvE);
+    } else if (steuerklasse === 6) {
+      zvE = Math.max(0, brutto - vorsorgepauschale);
+      lstJahr = einkommensteuer(zvE);
+    } else {
+      zvE = Math.max(0, zvE);
+      lstJahr = einkommensteuer(zvE);
+    }
+
+    const soliFreigrenze = (steuerklasse === 3)
+      ? CONST.SOLI_FREIGRENZE_VERHEIRATET
+      : CONST.SOLI_FREIGRENZE;
+
+    const zvEFuerSoli = Math.max(0, zvE - kinderfreibetragJahr);
+    let lstFuerSoli;
+    if (steuerklasse === 3) {
+      lstFuerSoli = einkommensteuer(zvEFuerSoli / 2) * 2;
+    } else {
+      lstFuerSoli = einkommensteuer(zvEFuerSoli);
+    }
+
+    let soli = 0;
+    if (lstFuerSoli > soliFreigrenze) {
+      soli = lstFuerSoli * CONST.SOLI_SATZ;
+      const milderung = (lstFuerSoli - soliFreigrenze) * 0.119;
+      soli = Math.min(soli, milderung);
+    }
+    soli = Math.floor(soli * 100) / 100;
+
+    let kist = 0;
+    if (kirchensteuer) {
+      const kistSatz = CONST.KIRCHENSTEUER[bundesland] || 0.09;
+      let lstFuerKist;
+      if (steuerklasse === 3) {
+        lstFuerKist = einkommensteuer(Math.max(0, zvE - kinderfreibetragJahr) / 2) * 2;
+      } else {
+        lstFuerKist = einkommensteuer(Math.max(0, zvE - kinderfreibetragJahr));
+      }
+      kist = lstFuerKist * kistSatz;
+    }
+    kist = Math.floor(kist * 100) / 100;
+
+    return {
+      lohnsteuer: Math.round(lstJahr * 100) / 100,
+      soli: soli,
+      kirchensteuer: kist,
+      steuerGesamt: Math.round((lstJahr + soli + kist) * 100) / 100,
+    };
+  }
+
+  function sozialversicherung(params) {
+    const {
+      bruttoMonat,
+      bundesland = 'Nordrhein-Westfalen',
+      krankenversicherung = 'gesetzlich',
+      kvZusatzbeitrag = CONST.KV_ZUSATZ_DEFAULT,
+      pkvBeitrag = 0,
+      arbeitgeberzuschussPKV = true,
+      rentenversichert = true,
+      arbeitslosenversichert = true,
+      kinderAnzahl = 0,
+      hatKinder = false,
+      alter = 30,
+    } = params;
+
+    const isSachsen = bundesland === 'Sachsen';
+    const result = {
+      kv: { an: 0, ag: 0 },
+      pv: { an: 0, ag: 0 },
+      rv: { an: 0, ag: 0 },
+      av: { an: 0, ag: 0 },
+      summeAN: 0,
+      summeAG: 0,
+    };
+
+    if (krankenversicherung === 'gesetzlich' || krankenversicherung === 'freiwillig') {
+      const basisKV = Math.min(bruttoMonat, CONST.BBG_KV_MONAT);
+      const kvAnSatz = (CONST.KV_SATZ / 2) + (kvZusatzbeitrag / 2);
+      const kvAgSatz = (CONST.KV_SATZ / 2) + (kvZusatzbeitrag / 2);
+      result.kv.an = round2(basisKV * kvAnSatz);
+      result.kv.ag = round2(basisKV * kvAgSatz);
+    } else if (krankenversicherung === 'privat') {
+      result.kv.an = round2(pkvBeitrag);
+      if (arbeitgeberzuschussPKV) {
+        const maxAGZuschuss = Math.min(bruttoMonat, CONST.BBG_KV_MONAT) *
+          ((CONST.KV_SATZ / 2) + (CONST.KV_ZUSATZ_DEFAULT / 2));
+        result.kv.ag = round2(Math.min(pkvBeitrag / 2, maxAGZuschuss));
+      }
+    }
+
+    if (krankenversicherung !== 'privat') {
+      const basisPV = Math.min(bruttoMonat, CONST.BBG_KV_MONAT);
+      let pvAnRate;
+      if (!hatKinder && alter >= 23) {
+        pvAnRate = CONST.PV_AN_RATE.kinderlos;
+      } else if (kinderAnzahl <= 1) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_1;
+      } else if (kinderAnzahl === 2) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_2;
+      } else if (kinderAnzahl === 3) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_3;
+      } else if (kinderAnzahl === 4) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_4;
+      } else {
+        pvAnRate = CONST.PV_AN_RATE.kinder_5plus;
+      }
+
+      if (isSachsen) pvAnRate += CONST.PV_SACHSEN_AN_EXTRA;
+      result.pv.an = round2(basisPV * pvAnRate);
+      result.pv.ag = round2(basisPV * (CONST.PV_SATZ - pvAnRate));
+    }
+
+    if (rentenversichert) {
+      const basisRV = Math.min(bruttoMonat, CONST.BBG_RV_MONAT);
+      result.rv.an = round2(basisRV * (CONST.RV_SATZ / 2));
+      result.rv.ag = round2(basisRV * (CONST.RV_SATZ / 2));
+    }
+
+    if (arbeitslosenversichert) {
+      const basisAV = Math.min(bruttoMonat, CONST.BBG_RV_MONAT);
+      result.av.an = round2(basisAV * (CONST.AV_SATZ / 2));
+      result.av.ag = round2(basisAV * (CONST.AV_SATZ / 2));
+    }
+
+    result.summeAN = round2(result.kv.an + result.pv.an + result.rv.an + result.av.an);
+    result.summeAG = round2(result.kv.ag + result.pv.ag + result.rv.ag + result.av.ag);
+
+    return result;
+  }
+
+  function bruttoNetto(input) {
+    const {
+      brutto,
+      zeitraum = 'monat',
+      steuerklasse = 1,
+      bundesland = 'Nordrhein-Westfalen',
+      kirchensteuer = false,
+      krankenversicherung = 'gesetzlich',
+      kvZusatzbeitrag = CONST.KV_ZUSATZ_DEFAULT,
+      pkvBeitrag = 0,
+      arbeitgeberzuschussPKV = true,
+      rentenversichert = true,
+      arbeitslosenversichert = true,
+      hatKinder = false,
+      kinderfreibetrag = 0,
+      kinderUnter25 = 0,
+      alter = 30,
+      steuerfreibetrag = 0,
+      geldwerterVorteil = 0,
+    } = input;
+
+    const bruttoMonat = zeitraum === 'jahr' ? brutto / 12 : brutto;
+    const bruttoJahr = zeitraum === 'jahr' ? brutto : brutto * 12;
+
+    const steuern = lohnsteuer({
+      bruttoJahr,
+      steuerklasse,
+      kirchensteuer,
+      bundesland,
+      kinderfreibetrag,
+      steuerfreibetrag,
+      geldwerterVorteil,
+    });
+
+    const steuerMonat = {
+      lohnsteuer: round2(steuern.lohnsteuer / 12),
+      soli: round2(steuern.soli / 12),
+      kirchensteuer: round2(steuern.kirchensteuer / 12),
+      gesamt: round2(steuern.steuerGesamt / 12),
+    };
+
+    const sv = sozialversicherung({
+      bruttoMonat: bruttoMonat + geldwerterVorteil,
+      bundesland,
+      krankenversicherung,
+      kvZusatzbeitrag,
+      pkvBeitrag,
+      arbeitgeberzuschussPKV,
+      rentenversichert,
+      arbeitslosenversichert,
+      kinderAnzahl: kinderUnter25,
+      hatKinder,
+      alter,
+    });
+
+    const abzuegeMonat = round2(steuerMonat.gesamt + sv.summeAN);
+    const nettoMonat = round2(bruttoMonat - abzuegeMonat);
+    const nettoJahr = round2(nettoMonat * 12);
+
+    return {
+      input: { bruttoMonat, bruttoJahr, geldwerterVorteil, steuerklasse, bundesland },
+      steuern: {
+        lohnsteuer: steuerMonat.lohnsteuer,
+        soli: steuerMonat.soli,
+        kirchensteuer: steuerMonat.kirchensteuer,
+        gesamt: steuerMonat.gesamt,
+        lohnsteuerJahr: steuern.lohnsteuer,
+        soliJahr: steuern.soli,
+        kirchensteuerJahr: steuern.kirchensteuer,
+        gesamtJahr: steuern.steuerGesamt,
+      },
+      sozialversicherung: {
+        kv: sv.kv.an,
+        pv: sv.pv.an,
+        rv: sv.rv.an,
+        av: sv.av.an,
+        gesamt: sv.summeAN,
+        agKV: sv.kv.ag,
+        agPV: sv.pv.ag,
+        agRV: sv.rv.ag,
+        agAV: sv.av.ag,
+        agGesamt: sv.summeAG,
+      },
+      ergebnis: {
+        bruttoMonat,
+        bruttoJahr,
+        nettoMonat,
+        nettoJahr,
+        abzuegeMonat,
+        abzuegeJahr: round2(abzuegeMonat * 12),
+        steuerquote: bruttoMonat > 0 ? round2(steuerMonat.gesamt / bruttoMonat * 100) : 0,
+        svQuote: bruttoMonat > 0 ? round2(sv.summeAN / bruttoMonat * 100) : 0,
+        nettoQuote: bruttoMonat > 0 ? round2(nettoMonat / bruttoMonat * 100) : 0,
+      },
+    };
+  }
+
+  function round2(n) { return Math.round(n * 100) / 100; }
+
+  function formatEuro(n, decimals = 2) {
+    return n.toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + ' €';
+  }
+
+  function formatProzent(n, decimals = 1) {
+    return n.toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + ' %';
+  }
+
+  return {
+    CONST,
+    BUNDESLAENDER,
+    einkommensteuer,
+    lohnsteuer,
+    sozialversicherung,
+    bruttoNetto,
+    formatEuro,
+    formatProzent,
+  };
+})();
+
+if (typeof window !== 'undefined') window.Steuer2026 = Steuer2026;
+if (typeof module !== 'undefined') module.exports = Steuer2026;
+
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   UI UTILITIES — Shared UI helpers for all calculator pages
+   ══════════════════════════════════════════════════════════ */
+
+const RechnerUI = (() => {
+  'use strict';
+
+  // ── Helpers ──
+  const escapeHTML = (str) => String(str).replace(/[&<>'"]/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  }[char] || char));
+
+  // ── Mobile Navigation ──
+  function initNav() {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.querySelector('.main-nav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', nav.classList.contains('open'));
+      });
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+          nav.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  }
+
+  // ── FAQ Accordion ──
+  function initFAQ() {
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const answer = item.querySelector('.faq-answer');
+        const isOpen = item.classList.contains('open');
+
+        // Close all others
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          if (openItem !== item) {
+            openItem.classList.remove('open');
+            openItem.querySelector('.faq-answer').style.maxHeight = '0';
+          }
+        });
+
+        if (isOpen) {
+          item.classList.remove('open');
+          answer.style.maxHeight = '0';
+        } else {
+          item.classList.add('open');
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+      });
+    });
+  }
+
+  // ── Number Input Formatting ──
+  function initEuroInputs() {
+    document.querySelectorAll('.form-input[data-type="euro"]').forEach(input => {
+      input.addEventListener('blur', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val) && val > 0) {
+          input.value = val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      });
+      input.addEventListener('focus', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val)) {
+          input.value = val.toString().replace('.', ',');
+        }
+      });
+    });
+  }
+
+  /** Parse German number format (1.234,56 → 1234.56) */
+  function parseGermanNumber(str) {
+    if (typeof str === 'number') return str;
+    if (!str) return 0;
+
+    let s = str.toString().trim();
+
+    // If it has a comma, treat as German format.
+    if (s.includes(',')) {
+      return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    // If it has NO comma, check dots
+    const dotCount = (s.match(/\./g) || []).length;
+    if (dotCount > 1) {
+      // Multiple dots (e.g., 1.234.567) -> treat as thousand separators
+      return parseFloat(s.replace(/\./g, '')) || 0;
+    } else if (dotCount === 1) {
+      // Single dot. Is it a decimal or thousand separator?
+      const parts = s.split('.');
+      if (parts[1].length === 3) {
+        // "1.234" -> exactly 3 digits after dot, treat as thousand separator
+        return parseFloat(s.replace('.', '')) || 0;
+      }
+      // "1234.56" -> otherwise, treat as English decimal dot
+      return parseFloat(s) || 0;
+    }
+
+    // No dots, no commas
+    return parseFloat(s) || 0;
+  }
+
+  // ── Donut Chart ──
+  /**
+   * Draw a donut chart using SVG.
+   * @param {string} containerId - ID of the container element
+   * @param {Array} segments - [{label, value, color}]
+   * @param {string} centerText - Text to show in center
+   */
+  function drawDonut(containerId, segments, centerText, centerLabel) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const total = segments.reduce((sum, s) => sum + s.value, 0);
+    if (total <= 0) {
+      container.innerHTML = '<p style="text-align:center;color:var(--color-text-muted);padding:2rem;">Bitte Bruttoeinkommen eingeben</p>';
+      return;
+    }
+
+    const size = 200;
+    const cx = size / 2, cy = size / 2;
+    const outerR = 90, innerR = 60;
+    const gap = 0.02; // gap between segments in radians
+
+    let currentAngle = 0;
+    let paths = '';
+
+    segments.forEach(seg => {
+      if (seg.value <= 0) return;
+      const fraction = seg.value / total;
+      const startAngle = currentAngle + gap / 2;
+      const endAngle = currentAngle + fraction * Math.PI * 2 - gap / 2;
+
+      if (endAngle - startAngle < 0.01) {
+        currentAngle += fraction * Math.PI * 2;
+        return;
+      }
+
+      const x1o = cx + outerR * Math.cos(startAngle);
+      const y1o = cy + outerR * Math.sin(startAngle);
+      const x2o = cx + outerR * Math.cos(endAngle);
+      const y2o = cy + outerR * Math.sin(endAngle);
+      const x1i = cx + innerR * Math.cos(endAngle);
+      const y1i = cy + innerR * Math.sin(endAngle);
+      const x2i = cx + innerR * Math.cos(startAngle);
+      const y2i = cy + innerR * Math.sin(startAngle);
+
+      const largeArc = fraction > 0.5 ? 1 : 0;
+
+      const safeLabelTooltip = escapeHTML(`${seg.label}: ${Steuer2026.formatEuro(seg.value)}`);
+      paths += `<path d="M ${x1o} ${y1o} A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2o} ${y2o} L ${x1i} ${y1i} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x2i} ${y2i} Z" fill="${seg.color}" opacity="0.9"><title>${safeLabelTooltip}</title></path>`;
+
+      currentAngle += fraction * Math.PI * 2;
+    });
+
+    container.innerHTML = `
+      <div class="donut-chart">
+        <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Gehaltsaufteilung">
+          ${paths}
+        </svg>
+        <div class="donut-chart__center">
+          <div class="donut-chart__center-value">${escapeHTML(centerText)}</div>
+          <div class="donut-chart__center-label">${escapeHTML(centerLabel || '')}</div>
+        </div>
+      </div>
+    `;
+
+    // Legend
+    const legendHTML = segments.filter(s => s.value > 0).map(s =>
+      `<span class="chart-legend__item"><span class="chart-legend__dot" style="background:${s.color}"></span>${escapeHTML(s.label)}</span>`
+    ).join('');
+
+    // Insert legend after chart
+    const legendEl = container.parentElement.querySelector('.chart-legend');
+    if (legendEl) legendEl.innerHTML = legendHTML;
+  }
+
+  // ── Form Binding Helper ──
+  /**
+   * Collect all form values from a calculator form.
+   * Uses data-field attributes on inputs.
+   */
+  function collectFormValues(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return {};
+    const values = {};
+    form.querySelectorAll('[data-field]').forEach(el => {
+      const field = el.dataset.field;
+      const type = el.dataset.type || 'text';
+
+      if (el.type === 'radio') {
+        if (el.checked) values[field] = type === 'number' ? parseFloat(el.value) : el.value;
+      } else if (el.type === 'checkbox') {
+        values[field] = el.checked;
+      } else if (type === 'euro' || type === 'number') {
+        values[field] = parseGermanNumber(el.value);
+      } else if (type === 'percent') {
+        values[field] = parseGermanNumber(el.value) / 100;
+      } else {
+        values[field] = el.value;
+      }
+    });
+    return values;
+  }
+
+  /**
+   * Bind onChange/onInput to all form fields and trigger a callback.
+   * Uses Debounce to prevent Main Thread blocking on complex calculations.
+   */
+  function bindCalculation(formId, callback) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let debounceTimer;
+
+    const handler = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const values = collectFormValues(formId);
+        try {
+          callback(values);
+        } catch (e) {
+          console.error('Calculation error:', e);
+        }
+      }, 250); // 250ms debounce
+    };
+
+    form.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    // Initial calculation (sync)
+    const initialValues = collectFormValues(formId);
+    try {
+      callback(initialValues);
+    } catch (e) {
+      console.error('Initial calculation error:', e);
+    }
+  }
+
+  // ── Smooth Number Animation ──
+  function animateValue(elementId, newValue, duration = 300) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.textContent = Steuer2026.formatEuro(newValue);
+  }
+
+  // ── Init All ──
+  function init() {
+    initNav();
+    initFAQ();
+    initEuroInputs();
+  }
+
+  // Auto-init on DOMContentLoaded
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', init);
+  }
+
+  return {
+    init,
+    initNav,
+    initFAQ,
+    parseGermanNumber,
+    drawDonut,
+    collectFormValues,
+    bindCalculation,
+    animateValue,
+    formatEuro: (n) => Steuer2026.formatEuro(n),
+  };
+})();
+
+if (typeof window !== 'undefined') window.RechnerUI = RechnerUI;
+
+</script>
+
+<section class="page-hero">
+  <div class="container">
+    <span class="page-hero__badge">🇩🇪 Alle Rechner aktuell für 2026</span>
+    <h1>Kostenlose Finanzrechner für Deutschland</h1>
+    <p class="page-hero__subtitle">Berechnen Sie Nettogehalt, Steuern, Rente und Sozialabgaben — einfach, schnell und kostenlos. Nach aktueller Gesetzgebung 2026.</p>
+  </div>
+</section>
+
+<main id="main-content">
+  <div class="container">
+
+    <h2 style="margin-top:var(--space-8)">Gehaltsrechner</h2>
+    <div class="calc-grid">
+      <a href="/brutto-netto-rechner" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--gehalt">💶</div>
+        <h3>Brutto-Netto-Rechner</h3>
+        <p>Wie viel bleibt netto vom Bruttoeinkommen? Mit Steuerklasse, Kirchensteuer und allen Sozialabgaben.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/gehaltsrechner-arbeitgeber" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--gehalt">🏢</div>
+        <h3>Gehaltsrechner für Arbeitgeber</h3>
+        <p>Berechnen Sie die Gesamtlohnkosten inklusive Arbeitgeberanteile zur Sozialversicherung.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/geldwerter-vorteil" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--gehalt">🚗</div>
+        <h3>Firmenwagenrechner</h3>
+        <p>Ermitteln Sie den geldwerten Vorteil Ihres Firmenwagens nach der 1-Prozent-Regelung.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/teilzeitrechner" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--gehalt">⏱️</div>
+        <h3>Teilzeitrechner</h3>
+        <p>Wie verändert sich Ihr Netto bei reduzierter Arbeitszeit? Vergleichen Sie Vollzeit y Teilzeit.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/kurzarbeitergeld" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--gehalt">📉</div>
+        <h3>Kurzarbeitergeld</h3>
+        <p>Berechnen Sie Ihren Anspruch auf Kurzarbeitergeld (KUG) für das Jahr 2026.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/pendlerpauschale" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--gehalt">🚆</div>
+        <h3>Pendlerpauschale</h3>
+        <p>Ermitteln Sie Ihre Entfernungspauschale für den Arbeitsweg y die steuerliche Ersparnis.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/elterngeldrechner" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--gehalt">👶</div>
+        <h3>Elterngeldrechner</h3>
+        <p>Berechnen Sie die Höhe Ihres Elterngelds auf Basis Ihres bisherigen Nettoeinkommens.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+    </div>
+
+    <h2>Arbeitslosigkeit &amp; Grundsicherung</h2>
+    <div class="calc-grid">
+      <a href="/arbeitslosengeld-rechner" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--arbeit">📊</div>
+        <h3>Arbeitslosengeld I Rechner</h3>
+        <p>Ermitteln Sie Ihren Anspruch auf Arbeitslosengeld I (ALG I) nach dem SGB III.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/buergergeld-rechner" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--arbeit">🏠</div>
+        <h3>Bürgergeld-Rechner</h3>
+        <p>Berechnen Sie den Anspruch auf Bürgergeld (ehemals Hartz IV) für Ihre Bedarfsgemeinschaft.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+    </div>
+
+    <h2>Rente &amp; Altersvorsorge</h2>
+    <div class="calc-grid">
+      <a href="/rentenrechner" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--rente">🏦</div>
+        <h3>Rentenrechner</h3>
+        <p>Mit wie viel Rente können Sie im Alter aus der gesetzlichen Rentenversicherung rechnen?</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/rentenpunkte" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--rente">🔢</div>
+        <h3>Rentenpunkte berechnen</h3>
+        <p>Ermitteln Sie Ihre Entgeltpunkte für die gesetzliche Rentenversicherung.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/riester-rente" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--rente">💰</div>
+        <h3>Riester-Rente Rechner</h3>
+        <p>Berechnen Sie die staatliche Förderung y Ihre monatliche Riester-Rente.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/witwenrente" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--rente">🤝</div>
+        <h3>Witwenrente berechnen</h3>
+        <p>Wie hoch fällt die Hinterbliebenenrente bei großer y kleiner Witwenrente aus?</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/grundsicherung" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--rente">🛡️</div>
+        <h3>Grundsicherung im Alter</h3>
+        <p>Berechnen Sie den Anspruch auf Grundsicherung im Alter y bei Erwerbsminderung.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+    </div>
+
+    <h2>Studium &amp; Ausbildung</h2>
+    <div class="calc-grid">
+      <a href="/bafoeg-rechner" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--studium">🎓</div>
+        <h3>BAföG-Rechner</h3>
+        <p>Haben Sie Anspruch auf BAföG? Berechnen Sie die voraussichtliche Förderhöhe.</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+      <a href="/bafoeg-rueckzahlung" class="calc-card">
+        <div class="calc-card__icon calc-card__icon--studium">📝</div>
+        <h3>BAföG-Rückzahlung</h3>
+        <p>Wann y wie viel müssen Sie von Ihrem BAföG-Darlehen zurückzahlen?</p>
+        <span class="calc-card__arrow">Jetzt berechnen →</span>
+      </a>
+    </div>
+
+    <section class="content-section" style="padding:0;max-width:100%;margin-top:var(--space-12)">
+      <h2>Aktuelle Steuer- y Sozialversicherungswerte 2026</h2>
+      <p>Alle Rechner auf dieser Seite verwenden die aktuellen Werte für das Steuerjahr 2026 gemäß dem Steuerfortentwicklungsgesetz y der Sozialversicherungs-Rechengrößenverordnung 2026.</p>
+    </section>
+
+  </div>
+</main>
+
+
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" class="site-logo" style="margin-bottom:var(--space-4)">
+          <span class="site-logo__icon">R</span>
+          <span>Rechner-Online</span>
+        </a>
+        <p>Kostenlose Online-Rechner für Gehalt, Steuern, Rente und Sozialversicherung in Deutschland. Alle Berechnungen basieren auf den aktuellen gesetzlichen Vorgaben für das Jahr 2026.</p>
+      </div>
+      <div>
+        <h4>Gehaltsrechner</h4>
+        <div class="site-footer__links">
+          <a href="/brutto-netto-rechner">Brutto-Netto-Rechner</a>
+          <a href="/gehaltsrechner-arbeitgeber">Arbeitgeberrechner</a>
+          <a href="/geldwerter-vorteil">Firmenwagenrechner</a>
+          <a href="/teilzeitrechner">Teilzeitrechner</a>
+          <a href="/kurzarbeitergeld">Kurzarbeitergeld</a>
+          <a href="/pendlerpauschale">Pendlerpauschale</a>
+          <a href="/elterngeldrechner">Elterngeldrechner</a>
+        </div>
+      </div>
+      <div>
+        <h4>Rente &amp; Soziales</h4>
+        <div class="site-footer__links">
+          <a href="/rentenrechner">Rentenrechner</a>
+          <a href="/rentenpunkte">Rentenpunkte</a>
+          <a href="/riester-rente">Riester-Rente</a>
+          <a href="/witwenrente">Witwenrente</a>
+          <a href="/arbeitslosengeld-rechner">ALG I Rechner</a>
+          <a href="/buergergeld-rechner">Bürgergeld</a>
+        </div>
+      </div>
+      <div>
+        <h4>Studium &amp; mehr</h4>
+        <div class="site-footer__links">
+          <a href="/bafoeg-rechner">BAföG-Rechner</a>
+          <a href="/bafoeg-rueckzahlung">BAföG-Rückzahlung</a>
+          <a href="/grundsicherung">Grundsicherung</a>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>&copy; 2026 Rechner-Online.info &mdash; Alle Angaben ohne Gewähr</span>
+      <div class="site-footer__legal">
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

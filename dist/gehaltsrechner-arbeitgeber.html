@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arbeitgeber-Brutto-Rechner 2026 — Personalkosten berechnen | Rechner-Online.info</title>
+  <meta name="description" content="Berechnen Sie die tatsächlichen Arbeitgeberkosten 2026: Bruttolohn + Lohnnebenkosten (KV, PV, RV, AV, Umlagen). Alle Beitragssätze aktuell.">
+  <link rel="canonical" href="https://bruttonetto-sigma.vercel.app/gehaltsrechner-arbeitgeber">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Arbeitgeber-Brutto-Rechner 2026 — Personalkosten berechnen | Rechner-Online.info">
+  <meta property="og:description" content="Berechnen Sie die tatsächlichen Arbeitgeberkosten 2026: Bruttolohn + Lohnnebenkosten (KV, PV, RV, AV, Umlagen). Alle Beitragssätze aktuell.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+<link rel="stylesheet" href="/css/bundle.css">
+
+  </style>
+</head>
+<body>
+<body>
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<header class="site-header" role="banner">
+  <div class="container">
+    <div class="site-header__inner">
+      <a href="/" class="site-logo" aria-label="Rechner-Online.info Startseite">
+        <span class="site-logo__icon">R</span>
+        <span>Rechner-Online<span class="site-logo__year">2026</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <nav class="main-nav" role="navigation" aria-label="Hauptnavigation">
+        <a href="/" class="main-nav__link ">Startseite</a>
+        <a href="/brutto-netto-rechner" class="main-nav__link ">Gehaltsrechner</a>
+        <a href="/geldwerter-vorteil" class="main-nav__link ">Firmenwagen</a>
+        <a href="/teilzeitrechner" class="main-nav__link ">Teilzeit</a>
+        <a href="/arbeitslosengeld-rechner" class="main-nav__link ">ALG I</a>
+        <a href="/rentenrechner" class="main-nav__link ">Rente</a>
+        <a href="/blog" class="main-nav__link ">Blog</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   STEUER-CONSTANTS — Datos Fiscales y Tarifas
+   ══════════════════════════════════════════════════════════ */
+
+const SteuerConstants = (() => {
+    'use strict';
+
+    const CONST = Object.freeze({
+        YEAR: 2026,
+
+        // Grundfreibetrag §32a EStG
+        GRUNDFREIBETRAG: 12348,
+
+        // Kinderfreibetrag
+        KINDERFREIBETRAG: 9756,
+
+        // Einkommensteuertarif §32a — zone boundaries
+        TARIF_ZONE2_BIS: 17005,
+        TARIF_ZONE3_BIS: 66760,
+        TARIF_ZONE4_BIS: 277825,
+
+        // Einkommensteuertarif §32a — coefficients
+        TARIF_ZONE2_A: 922.98,
+        TARIF_ZONE2_B: 1400,
+        TARIF_ZONE3_A: 181.19,
+        TARIF_ZONE3_B: 2397,
+        TARIF_ZONE3_C: 1025.38,
+        TARIF_ZONE4_SATZ: 0.42,
+        TARIF_ZONE4_ABZUG: 10636.31,
+        TARIF_ZONE5_SATZ: 0.45,
+        TARIF_ZONE5_ABZUG: 18971.06,
+
+        // Solidaritätszuschlag
+        SOLI_SATZ: 0.055,
+        SOLI_FREIGRENZE: 18130,
+        SOLI_FREIGRENZE_VERHEIRATET: 36260,
+
+        // Kirchensteuer by Bundesland
+        KIRCHENSTEUER: {
+            'Baden-Württemberg': 0.08,
+            'Bayern': 0.08,
+            'Berlin': 0.09,
+            'Brandenburg': 0.09,
+            'Bremen': 0.09,
+            'Hamburg': 0.09,
+            'Hessen': 0.09,
+            'Mecklenburg-Vorpommern': 0.09,
+            'Niedersachsen': 0.09,
+            'Nordrhein-Westfalen': 0.09,
+            'Rheinland-Pfalz': 0.09,
+            'Saarland': 0.09,
+            'Sachsen': 0.09,
+            'Sachsen-Anhalt': 0.09,
+            'Schleswig-Holstein': 0.09,
+            'Thüringen': 0.09,
+        },
+
+        // ── Sozialversicherung 2026 ──
+        BBG_KV_MONAT: 5812.50,
+        BBG_RV_MONAT: 8450.00,
+
+        KV_SATZ: 0.146,
+        KV_ZUSATZ_DEFAULT: 0.029,
+        PV_SATZ: 0.036,
+        RV_SATZ: 0.186,
+        AV_SATZ: 0.026,
+
+        // Pflegeversicherung
+        PV_AN_RATE: {
+            kinderlos: 0.023,
+            kinder_1: 0.017,
+            kinder_2: 0.0145,
+            kinder_3: 0.012,
+            kinder_4: 0.0095,
+            kinder_5plus: 0.007,
+        },
+
+        PV_SACHSEN_AN_EXTRA: 0.005,
+        MINIJOB_GRENZE: 556,
+        VERSICHERUNGSPFLICHTGRENZE: 77400,
+        WERBUNGSKOSTEN_PAUSCHALE: 1230,
+        SONDERAUSGABEN_PAUSCHALE: 36,
+        VORSORGE_MAX_KV: 1900,
+        VORSORGE_MAX_KV_3: 3000,
+        MONTHS: 12,
+    });
+
+    const BUNDESLAENDER = [
+        'Baden-Württemberg', 'Bayern', 'Berlin', 'Brandenburg',
+        'Bremen', 'Hamburg', 'Hessen', 'Mecklenburg-Vorpommern',
+        'Niedersachsen', 'Nordrhein-Westfalen', 'Rheinland-Pfalz',
+        'Saarland', 'Sachsen', 'Sachsen-Anhalt',
+        'Schleswig-Holstein', 'Thüringen'
+    ];
+
+    function einkommensteuer(zvE) {
+        zvE = Math.floor(zvE);
+        if (zvE <= 0) return 0;
+
+        let est;
+        if (zvE <= CONST.GRUNDFREIBETRAG) {
+            est = 0;
+        } else if (zvE <= CONST.TARIF_ZONE2_BIS) {
+            const y = (zvE - CONST.GRUNDFREIBETRAG) / 10000;
+            est = (CONST.TARIF_ZONE2_A * y + CONST.TARIF_ZONE2_B) * y;
+        } else if (zvE <= CONST.TARIF_ZONE3_BIS) {
+            const z = (zvE - CONST.TARIF_ZONE2_BIS) / 10000;
+            est = (CONST.TARIF_ZONE3_A * z + CONST.TARIF_ZONE3_B) * z + CONST.TARIF_ZONE3_C;
+        } else if (zvE <= CONST.TARIF_ZONE4_BIS) {
+            est = CONST.TARIF_ZONE4_SATZ * zvE - CONST.TARIF_ZONE4_ABZUG;
+        } else {
+            est = CONST.TARIF_ZONE5_SATZ * zvE - CONST.TARIF_ZONE5_ABZUG;
+        }
+        return Math.floor(est);
+    }
+
+    return { CONST, BUNDESLAENDER, einkommensteuer };
+})();
+
+if (typeof window !== 'undefined') window.SteuerConstants = SteuerConstants;
+if (typeof module !== 'undefined') module.exports = SteuerConstants;
+
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   STEUERRECHNER 2026 — German Tax Calculation Engine
+   ══════════════════════════════════════════════════════════ */
+
+const Steuer2026 = (() => {
+  'use strict';
+
+  // Usar SteuerConstants global si existe, o local para Node
+  const st = typeof window !== 'undefined' ? window.SteuerConstants : require('./steuer-constants');
+  const CONST = st.CONST;
+  const einkommensteuer = st.einkommensteuer;
+  const BUNDESLAENDER = st.BUNDESLAENDER;
+
+  function lohnsteuer(params) {
+    const {
+      bruttoJahr,
+      steuerklasse = 1,
+      kirchensteuer = false,
+      bundesland = 'Nordrhein-Westfalen',
+      kinderfreibetrag = 0,
+      steuerfreibetrag = 0,
+      geldwerterVorteil = 0,
+    } = params;
+
+    const brutto = bruttoJahr + geldwerterVorteil * 12;
+    const isSplitting = steuerklasse === 3 || steuerklasse === 4;
+    const isPartnerLow = steuerklasse === 5;
+    const isStKl6 = steuerklasse === 6;
+
+    const werbungskosten = isStKl6 ? 0 : CONST.WERBUNGSKOSTEN_PAUSCHALE;
+    const sonderausgaben = isStKl6 ? 0 : CONST.SONDERAUSGABEN_PAUSCHALE;
+
+    const bbgRvJahr = CONST.BBG_RV_MONAT * 12;
+    const rvBrutto = Math.min(brutto, bbgRvJahr);
+    const vorsorgeRV = rvBrutto * (CONST.RV_SATZ / 2);
+
+    const bbgKvJahr = CONST.BBG_KV_MONAT * 12;
+    const kvBrutto = Math.min(brutto, bbgKvJahr);
+    const vorsorgeKV = kvBrutto * ((CONST.KV_SATZ + CONST.KV_ZUSATZ_DEFAULT) / 2);
+
+    const vorsorgepauschale = vorsorgeRV + vorsorgeKV;
+    let zvE = brutto - werbungskosten - sonderausgaben - vorsorgepauschale - steuerfreibetrag;
+    const kinderfreibetragJahr = kinderfreibetrag * CONST.KINDERFREIBETRAG;
+
+    let lstJahr;
+    if (steuerklasse === 3) {
+      zvE = Math.max(0, zvE);
+      lstJahr = einkommensteuer(zvE / 2) * 2;
+    } else if (steuerklasse === 5) {
+      zvE = Math.max(0, zvE);
+      lstJahr = einkommensteuer(zvE);
+    } else if (steuerklasse === 2) {
+      zvE = Math.max(0, zvE - 4260);
+      lstJahr = einkommensteuer(zvE);
+    } else if (steuerklasse === 6) {
+      zvE = Math.max(0, brutto - vorsorgepauschale);
+      lstJahr = einkommensteuer(zvE);
+    } else {
+      zvE = Math.max(0, zvE);
+      lstJahr = einkommensteuer(zvE);
+    }
+
+    const soliFreigrenze = (steuerklasse === 3)
+      ? CONST.SOLI_FREIGRENZE_VERHEIRATET
+      : CONST.SOLI_FREIGRENZE;
+
+    const zvEFuerSoli = Math.max(0, zvE - kinderfreibetragJahr);
+    let lstFuerSoli;
+    if (steuerklasse === 3) {
+      lstFuerSoli = einkommensteuer(zvEFuerSoli / 2) * 2;
+    } else {
+      lstFuerSoli = einkommensteuer(zvEFuerSoli);
+    }
+
+    let soli = 0;
+    if (lstFuerSoli > soliFreigrenze) {
+      soli = lstFuerSoli * CONST.SOLI_SATZ;
+      const milderung = (lstFuerSoli - soliFreigrenze) * 0.119;
+      soli = Math.min(soli, milderung);
+    }
+    soli = Math.floor(soli * 100) / 100;
+
+    let kist = 0;
+    if (kirchensteuer) {
+      const kistSatz = CONST.KIRCHENSTEUER[bundesland] || 0.09;
+      let lstFuerKist;
+      if (steuerklasse === 3) {
+        lstFuerKist = einkommensteuer(Math.max(0, zvE - kinderfreibetragJahr) / 2) * 2;
+      } else {
+        lstFuerKist = einkommensteuer(Math.max(0, zvE - kinderfreibetragJahr));
+      }
+      kist = lstFuerKist * kistSatz;
+    }
+    kist = Math.floor(kist * 100) / 100;
+
+    return {
+      lohnsteuer: Math.round(lstJahr * 100) / 100,
+      soli: soli,
+      kirchensteuer: kist,
+      steuerGesamt: Math.round((lstJahr + soli + kist) * 100) / 100,
+    };
+  }
+
+  function sozialversicherung(params) {
+    const {
+      bruttoMonat,
+      bundesland = 'Nordrhein-Westfalen',
+      krankenversicherung = 'gesetzlich',
+      kvZusatzbeitrag = CONST.KV_ZUSATZ_DEFAULT,
+      pkvBeitrag = 0,
+      arbeitgeberzuschussPKV = true,
+      rentenversichert = true,
+      arbeitslosenversichert = true,
+      kinderAnzahl = 0,
+      hatKinder = false,
+      alter = 30,
+    } = params;
+
+    const isSachsen = bundesland === 'Sachsen';
+    const result = {
+      kv: { an: 0, ag: 0 },
+      pv: { an: 0, ag: 0 },
+      rv: { an: 0, ag: 0 },
+      av: { an: 0, ag: 0 },
+      summeAN: 0,
+      summeAG: 0,
+    };
+
+    if (krankenversicherung === 'gesetzlich' || krankenversicherung === 'freiwillig') {
+      const basisKV = Math.min(bruttoMonat, CONST.BBG_KV_MONAT);
+      const kvAnSatz = (CONST.KV_SATZ / 2) + (kvZusatzbeitrag / 2);
+      const kvAgSatz = (CONST.KV_SATZ / 2) + (kvZusatzbeitrag / 2);
+      result.kv.an = round2(basisKV * kvAnSatz);
+      result.kv.ag = round2(basisKV * kvAgSatz);
+    } else if (krankenversicherung === 'privat') {
+      result.kv.an = round2(pkvBeitrag);
+      if (arbeitgeberzuschussPKV) {
+        const maxAGZuschuss = Math.min(bruttoMonat, CONST.BBG_KV_MONAT) *
+          ((CONST.KV_SATZ / 2) + (CONST.KV_ZUSATZ_DEFAULT / 2));
+        result.kv.ag = round2(Math.min(pkvBeitrag / 2, maxAGZuschuss));
+      }
+    }
+
+    if (krankenversicherung !== 'privat') {
+      const basisPV = Math.min(bruttoMonat, CONST.BBG_KV_MONAT);
+      let pvAnRate;
+      if (!hatKinder && alter >= 23) {
+        pvAnRate = CONST.PV_AN_RATE.kinderlos;
+      } else if (kinderAnzahl <= 1) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_1;
+      } else if (kinderAnzahl === 2) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_2;
+      } else if (kinderAnzahl === 3) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_3;
+      } else if (kinderAnzahl === 4) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_4;
+      } else {
+        pvAnRate = CONST.PV_AN_RATE.kinder_5plus;
+      }
+
+      if (isSachsen) pvAnRate += CONST.PV_SACHSEN_AN_EXTRA;
+      result.pv.an = round2(basisPV * pvAnRate);
+      result.pv.ag = round2(basisPV * (CONST.PV_SATZ - pvAnRate));
+    }
+
+    if (rentenversichert) {
+      const basisRV = Math.min(bruttoMonat, CONST.BBG_RV_MONAT);
+      result.rv.an = round2(basisRV * (CONST.RV_SATZ / 2));
+      result.rv.ag = round2(basisRV * (CONST.RV_SATZ / 2));
+    }
+
+    if (arbeitslosenversichert) {
+      const basisAV = Math.min(bruttoMonat, CONST.BBG_RV_MONAT);
+      result.av.an = round2(basisAV * (CONST.AV_SATZ / 2));
+      result.av.ag = round2(basisAV * (CONST.AV_SATZ / 2));
+    }
+
+    result.summeAN = round2(result.kv.an + result.pv.an + result.rv.an + result.av.an);
+    result.summeAG = round2(result.kv.ag + result.pv.ag + result.rv.ag + result.av.ag);
+
+    return result;
+  }
+
+  function bruttoNetto(input) {
+    const {
+      brutto,
+      zeitraum = 'monat',
+      steuerklasse = 1,
+      bundesland = 'Nordrhein-Westfalen',
+      kirchensteuer = false,
+      krankenversicherung = 'gesetzlich',
+      kvZusatzbeitrag = CONST.KV_ZUSATZ_DEFAULT,
+      pkvBeitrag = 0,
+      arbeitgeberzuschussPKV = true,
+      rentenversichert = true,
+      arbeitslosenversichert = true,
+      hatKinder = false,
+      kinderfreibetrag = 0,
+      kinderUnter25 = 0,
+      alter = 30,
+      steuerfreibetrag = 0,
+      geldwerterVorteil = 0,
+    } = input;
+
+    const bruttoMonat = zeitraum === 'jahr' ? brutto / 12 : brutto;
+    const bruttoJahr = zeitraum === 'jahr' ? brutto : brutto * 12;
+
+    const steuern = lohnsteuer({
+      bruttoJahr,
+      steuerklasse,
+      kirchensteuer,
+      bundesland,
+      kinderfreibetrag,
+      steuerfreibetrag,
+      geldwerterVorteil,
+    });
+
+    const steuerMonat = {
+      lohnsteuer: round2(steuern.lohnsteuer / 12),
+      soli: round2(steuern.soli / 12),
+      kirchensteuer: round2(steuern.kirchensteuer / 12),
+      gesamt: round2(steuern.steuerGesamt / 12),
+    };
+
+    const sv = sozialversicherung({
+      bruttoMonat: bruttoMonat + geldwerterVorteil,
+      bundesland,
+      krankenversicherung,
+      kvZusatzbeitrag,
+      pkvBeitrag,
+      arbeitgeberzuschussPKV,
+      rentenversichert,
+      arbeitslosenversichert,
+      kinderAnzahl: kinderUnter25,
+      hatKinder,
+      alter,
+    });
+
+    const abzuegeMonat = round2(steuerMonat.gesamt + sv.summeAN);
+    const nettoMonat = round2(bruttoMonat - abzuegeMonat);
+    const nettoJahr = round2(nettoMonat * 12);
+
+    return {
+      input: { bruttoMonat, bruttoJahr, geldwerterVorteil, steuerklasse, bundesland },
+      steuern: {
+        lohnsteuer: steuerMonat.lohnsteuer,
+        soli: steuerMonat.soli,
+        kirchensteuer: steuerMonat.kirchensteuer,
+        gesamt: steuerMonat.gesamt,
+        lohnsteuerJahr: steuern.lohnsteuer,
+        soliJahr: steuern.soli,
+        kirchensteuerJahr: steuern.kirchensteuer,
+        gesamtJahr: steuern.steuerGesamt,
+      },
+      sozialversicherung: {
+        kv: sv.kv.an,
+        pv: sv.pv.an,
+        rv: sv.rv.an,
+        av: sv.av.an,
+        gesamt: sv.summeAN,
+        agKV: sv.kv.ag,
+        agPV: sv.pv.ag,
+        agRV: sv.rv.ag,
+        agAV: sv.av.ag,
+        agGesamt: sv.summeAG,
+      },
+      ergebnis: {
+        bruttoMonat,
+        bruttoJahr,
+        nettoMonat,
+        nettoJahr,
+        abzuegeMonat,
+        abzuegeJahr: round2(abzuegeMonat * 12),
+        steuerquote: bruttoMonat > 0 ? round2(steuerMonat.gesamt / bruttoMonat * 100) : 0,
+        svQuote: bruttoMonat > 0 ? round2(sv.summeAN / bruttoMonat * 100) : 0,
+        nettoQuote: bruttoMonat > 0 ? round2(nettoMonat / bruttoMonat * 100) : 0,
+      },
+    };
+  }
+
+  function round2(n) { return Math.round(n * 100) / 100; }
+
+  function formatEuro(n, decimals = 2) {
+    return n.toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + ' €';
+  }
+
+  function formatProzent(n, decimals = 1) {
+    return n.toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + ' %';
+  }
+
+  return {
+    CONST,
+    BUNDESLAENDER,
+    einkommensteuer,
+    lohnsteuer,
+    sozialversicherung,
+    bruttoNetto,
+    formatEuro,
+    formatProzent,
+  };
+})();
+
+if (typeof window !== 'undefined') window.Steuer2026 = Steuer2026;
+if (typeof module !== 'undefined') module.exports = Steuer2026;
+
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   UI UTILITIES — Shared UI helpers for all calculator pages
+   ══════════════════════════════════════════════════════════ */
+
+const RechnerUI = (() => {
+  'use strict';
+
+  // ── Helpers ──
+  const escapeHTML = (str) => String(str).replace(/[&<>'"]/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  }[char] || char));
+
+  // ── Mobile Navigation ──
+  function initNav() {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.querySelector('.main-nav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', nav.classList.contains('open'));
+      });
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+          nav.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  }
+
+  // ── FAQ Accordion ──
+  function initFAQ() {
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const answer = item.querySelector('.faq-answer');
+        const isOpen = item.classList.contains('open');
+
+        // Close all others
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          if (openItem !== item) {
+            openItem.classList.remove('open');
+            openItem.querySelector('.faq-answer').style.maxHeight = '0';
+          }
+        });
+
+        if (isOpen) {
+          item.classList.remove('open');
+          answer.style.maxHeight = '0';
+        } else {
+          item.classList.add('open');
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+      });
+    });
+  }
+
+  // ── Number Input Formatting ──
+  function initEuroInputs() {
+    document.querySelectorAll('.form-input[data-type="euro"]').forEach(input => {
+      input.addEventListener('blur', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val) && val > 0) {
+          input.value = val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      });
+      input.addEventListener('focus', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val)) {
+          input.value = val.toString().replace('.', ',');
+        }
+      });
+    });
+  }
+
+  /** Parse German number format (1.234,56 → 1234.56) */
+  function parseGermanNumber(str) {
+    if (typeof str === 'number') return str;
+    if (!str) return 0;
+
+    let s = str.toString().trim();
+
+    // If it has a comma, treat as German format.
+    if (s.includes(',')) {
+      return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    // If it has NO comma, check dots
+    const dotCount = (s.match(/\./g) || []).length;
+    if (dotCount > 1) {
+      // Multiple dots (e.g., 1.234.567) -> treat as thousand separators
+      return parseFloat(s.replace(/\./g, '')) || 0;
+    } else if (dotCount === 1) {
+      // Single dot. Is it a decimal or thousand separator?
+      const parts = s.split('.');
+      if (parts[1].length === 3) {
+        // "1.234" -> exactly 3 digits after dot, treat as thousand separator
+        return parseFloat(s.replace('.', '')) || 0;
+      }
+      // "1234.56" -> otherwise, treat as English decimal dot
+      return parseFloat(s) || 0;
+    }
+
+    // No dots, no commas
+    return parseFloat(s) || 0;
+  }
+
+  // ── Donut Chart ──
+  /**
+   * Draw a donut chart using SVG.
+   * @param {string} containerId - ID of the container element
+   * @param {Array} segments - [{label, value, color}]
+   * @param {string} centerText - Text to show in center
+   */
+  function drawDonut(containerId, segments, centerText, centerLabel) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const total = segments.reduce((sum, s) => sum + s.value, 0);
+    if (total <= 0) {
+      container.innerHTML = '<p style="text-align:center;color:var(--color-text-muted);padding:2rem;">Bitte Bruttoeinkommen eingeben</p>';
+      return;
+    }
+
+    const size = 200;
+    const cx = size / 2, cy = size / 2;
+    const outerR = 90, innerR = 60;
+    const gap = 0.02; // gap between segments in radians
+
+    let currentAngle = 0;
+    let paths = '';
+
+    segments.forEach(seg => {
+      if (seg.value <= 0) return;
+      const fraction = seg.value / total;
+      const startAngle = currentAngle + gap / 2;
+      const endAngle = currentAngle + fraction * Math.PI * 2 - gap / 2;
+
+      if (endAngle - startAngle < 0.01) {
+        currentAngle += fraction * Math.PI * 2;
+        return;
+      }
+
+      const x1o = cx + outerR * Math.cos(startAngle);
+      const y1o = cy + outerR * Math.sin(startAngle);
+      const x2o = cx + outerR * Math.cos(endAngle);
+      const y2o = cy + outerR * Math.sin(endAngle);
+      const x1i = cx + innerR * Math.cos(endAngle);
+      const y1i = cy + innerR * Math.sin(endAngle);
+      const x2i = cx + innerR * Math.cos(startAngle);
+      const y2i = cy + innerR * Math.sin(startAngle);
+
+      const largeArc = fraction > 0.5 ? 1 : 0;
+
+      const safeLabelTooltip = escapeHTML(`${seg.label}: ${Steuer2026.formatEuro(seg.value)}`);
+      paths += `<path d="M ${x1o} ${y1o} A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2o} ${y2o} L ${x1i} ${y1i} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x2i} ${y2i} Z" fill="${seg.color}" opacity="0.9"><title>${safeLabelTooltip}</title></path>`;
+
+      currentAngle += fraction * Math.PI * 2;
+    });
+
+    container.innerHTML = `
+      <div class="donut-chart">
+        <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Gehaltsaufteilung">
+          ${paths}
+        </svg>
+        <div class="donut-chart__center">
+          <div class="donut-chart__center-value">${escapeHTML(centerText)}</div>
+          <div class="donut-chart__center-label">${escapeHTML(centerLabel || '')}</div>
+        </div>
+      </div>
+    `;
+
+    // Legend
+    const legendHTML = segments.filter(s => s.value > 0).map(s =>
+      `<span class="chart-legend__item"><span class="chart-legend__dot" style="background:${s.color}"></span>${escapeHTML(s.label)}</span>`
+    ).join('');
+
+    // Insert legend after chart
+    const legendEl = container.parentElement.querySelector('.chart-legend');
+    if (legendEl) legendEl.innerHTML = legendHTML;
+  }
+
+  // ── Form Binding Helper ──
+  /**
+   * Collect all form values from a calculator form.
+   * Uses data-field attributes on inputs.
+   */
+  function collectFormValues(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return {};
+    const values = {};
+    form.querySelectorAll('[data-field]').forEach(el => {
+      const field = el.dataset.field;
+      const type = el.dataset.type || 'text';
+
+      if (el.type === 'radio') {
+        if (el.checked) values[field] = type === 'number' ? parseFloat(el.value) : el.value;
+      } else if (el.type === 'checkbox') {
+        values[field] = el.checked;
+      } else if (type === 'euro' || type === 'number') {
+        values[field] = parseGermanNumber(el.value);
+      } else if (type === 'percent') {
+        values[field] = parseGermanNumber(el.value) / 100;
+      } else {
+        values[field] = el.value;
+      }
+    });
+    return values;
+  }
+
+  /**
+   * Bind onChange/onInput to all form fields and trigger a callback.
+   * Uses Debounce to prevent Main Thread blocking on complex calculations.
+   */
+  function bindCalculation(formId, callback) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let debounceTimer;
+
+    const handler = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const values = collectFormValues(formId);
+        try {
+          callback(values);
+        } catch (e) {
+          console.error('Calculation error:', e);
+        }
+      }, 250); // 250ms debounce
+    };
+
+    form.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    // Initial calculation (sync)
+    const initialValues = collectFormValues(formId);
+    try {
+      callback(initialValues);
+    } catch (e) {
+      console.error('Initial calculation error:', e);
+    }
+  }
+
+  // ── Smooth Number Animation ──
+  function animateValue(elementId, newValue, duration = 300) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.textContent = Steuer2026.formatEuro(newValue);
+  }
+
+  // ── Init All ──
+  function init() {
+    initNav();
+    initFAQ();
+    initEuroInputs();
+  }
+
+  // Auto-init on DOMContentLoaded
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', init);
+  }
+
+  return {
+    init,
+    initNav,
+    initFAQ,
+    parseGermanNumber,
+    drawDonut,
+    collectFormValues,
+    bindCalculation,
+    animateValue,
+    formatEuro: (n) => Steuer2026.formatEuro(n),
+  };
+})();
+
+if (typeof window !== 'undefined') window.RechnerUI = RechnerUI;
+
+</script>
+
+<main id="main-content">
+  <div class="container">
+
+    <!-- ── Hero ── -->
+    <header style="margin:var(--space-10) 0 var(--space-6)">
+      <h1>Arbeitgeber-Brutto-Rechner 2026</h1>
+      <p style="font-size:var(--text-lg);color:var(--color-text-secondary);max-width:680px">
+        Was kostet ein Mitarbeiter wirklich? Berechnen Sie die gesamten Personalkosten inklusive aller
+        Lohnnebenkosten, Arbeitgeberanteile und Umlagen für 2026.
+      </p>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════ -->
+    <!-- CALCULATOR LAYOUT -->
+    <!-- ══════════════════════════════════════════════════ -->
+    <div class="calc-layout" id="calc-form">
+
+      <!-- ── LEFT: Form ── -->
+      <div class="calc-form-wrap">
+
+        <!-- Section 1: Grunddaten -->
+        <div class="form-section">
+          <h2 class="form-section__title">
+            <span class="form-section__icon">💰</span>Grunddaten
+          </h2>
+          <div class="form-grid">
+            <div class="form-group form-group--full">
+              <label class="form-label" for="brutto">
+                Monatliches Bruttoeinkommen
+                <span class="form-label__help" title="Das vereinbarte Bruttogehalt des Arbeitnehmers pro Monat">?</span>
+              </label>
+              <div class="input-wrapper">
+                <input type="text" id="brutto" class="form-input form-input--euro" data-field="brutto" data-type="euro"
+                  value="3.500,00" inputmode="decimal">
+                <span class="input-suffix">€</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="bundesland">Bundesland</label>
+              <select id="bundesland" class="form-select" data-field="bundesland">
+                <option value="Baden-Württemberg">Baden-Württemberg</option>
+                <option value="Bayern">Bayern</option>
+                <option value="Berlin">Berlin</option>
+                <option value="Brandenburg">Brandenburg</option>
+                <option value="Bremen">Bremen</option>
+                <option value="Hamburg">Hamburg</option>
+                <option value="Hessen">Hessen</option>
+                <option value="Mecklenburg-Vorpommern">Mecklenburg-Vorpommern</option>
+                <option value="Niedersachsen">Niedersachsen</option>
+                <option value="Nordrhein-Westfalen" selected>Nordrhein-Westfalen</option>
+                <option value="Rheinland-Pfalz">Rheinland-Pfalz</option>
+                <option value="Saarland">Saarland</option>
+                <option value="Sachsen">Sachsen</option>
+                <option value="Sachsen-Anhalt">Sachsen-Anhalt</option>
+                <option value="Schleswig-Holstein">Schleswig-Holstein</option>
+                <option value="Thüringen">Thüringen</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Abrechnungszeitraum</label>
+              <div class="radio-group">
+                <input type="radio" name="zeitraum" id="zeitraum-monat" value="monat" data-field="zeitraum" checked>
+                <label for="zeitraum-monat">Monat</label>
+                <input type="radio" name="zeitraum" id="zeitraum-jahr" value="jahr" data-field="zeitraum">
+                <label for="zeitraum-jahr">Jahr</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Krankenversicherung -->
+        <div class="form-section">
+          <h2 class="form-section__title">
+            <span class="form-section__icon">🏥</span>Krankenversicherung
+          </h2>
+          <div class="form-grid">
+            <div class="form-group form-group--full">
+              <label class="form-label">Art der Krankenversicherung</label>
+              <div class="radio-group">
+                <input type="radio" name="kvArt" id="kv-gesetzlich" value="gesetzlich" data-field="kvArt" checked>
+                <label for="kv-gesetzlich">Gesetzlich</label>
+                <input type="radio" name="kvArt" id="kv-privat" value="privat" data-field="kvArt">
+                <label for="kv-privat">Privat</label>
+              </div>
+            </div>
+
+            <div class="form-group" id="zusatzbeitrag-wrap">
+              <label class="form-label" for="kvZusatz">
+                KV-Zusatzbeitrag
+                <span class="form-label__help"
+                  title="Kassenindividueller Zusatzbeitrag. Durchschnitt 2026: 2,9%">?</span>
+              </label>
+              <div class="input-wrapper">
+                <input type="text" id="kvZusatz" class="form-input form-input--percent" data-field="kvZusatz"
+                  data-type="number" value="2,9" inputmode="decimal">
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+
+            <div class="form-group" id="pkv-wrap" style="display:none">
+              <label class="form-label" for="pkvBeitrag">
+                PKV-Beitrag (AG-Zuschuss)
+                <span class="form-label__help"
+                  title="Der Arbeitgeber zahlt max. die Hälfte des GKV-Höchstbeitrags">?</span>
+              </label>
+              <div class="input-wrapper">
+                <input type="text" id="pkvBeitrag" class="form-input form-input--euro" data-field="pkvBeitrag"
+                  data-type="euro" value="400,00" inputmode="decimal">
+                <span class="input-suffix">€</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Pflegeversicherung & Personal -->
+        <div class="form-section">
+          <h2 class="form-section__title">
+            <span class="form-section__icon">👤</span>Mitarbeiterdaten
+          </h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Kinder vorhanden?</label>
+              <div class="radio-group">
+                <input type="radio" name="hatKinder" id="kinder-nein" value="nein" data-field="hatKinder" checked>
+                <label for="kinder-nein">Nein</label>
+                <input type="radio" name="hatKinder" id="kinder-ja" value="ja" data-field="hatKinder">
+                <label for="kinder-ja">Ja</label>
+              </div>
+            </div>
+
+            <div class="form-group" id="kinder-anzahl-wrap" style="display:none">
+              <label class="form-label" for="kinderAnzahl">Kinder unter 25</label>
+              <select id="kinderAnzahl" class="form-select" data-field="kinderAnzahl" data-type="number">
+                <option value="1">1 Kind</option>
+                <option value="2" selected>2 Kinder</option>
+                <option value="3">3 Kinder</option>
+                <option value="4">4 Kinder</option>
+                <option value="5">5+ Kinder</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="alter">Alter des Mitarbeiters</label>
+              <select id="alter" class="form-select" data-field="alter" data-type="number">
+                <option value="20">Unter 23</option>
+                <option value="30" selected>23 oder älter</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Umlagen -->
+        <div class="form-section">
+          <h2 class="form-section__title">
+            <span class="form-section__icon">📋</span>Umlagen
+            <span
+              style="font-size:var(--text-sm);font-weight:var(--weight-normal);color:var(--color-text-muted);margin-left:auto">nur
+              Arbeitgeber</span>
+          </h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="u1Satz">
+                U1 — Entgeltfortzahlung
+                <span class="form-label__help"
+                  title="Variiert je nach Krankenkasse. Üblicher Bereich: 1,0–3,3%">?</span>
+              </label>
+              <div class="input-wrapper">
+                <input type="text" id="u1Satz" class="form-input form-input--percent" data-field="u1Satz"
+                  data-type="number" value="1,70" inputmode="decimal">
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="u2Satz">
+                U2 — Mutterschaftsaufwendungen
+                <span class="form-label__help"
+                  title="Variiert je nach Krankenkasse. Üblicher Bereich: 0,2–0,6%">?</span>
+              </label>
+              <div class="input-wrapper">
+                <input type="text" id="u2Satz" class="form-input form-input--percent" data-field="u2Satz"
+                  data-type="number" value="0,44" inputmode="decimal">
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="insolvSatz">
+                Insolvenzgeldumlage
+                <span class="form-label__help" title="Bundeseinheitlich festgelegt für 2026">?</span>
+              </label>
+              <div class="input-wrapper">
+                <input type="text" id="insolvSatz" class="form-input form-input--percent" data-field="insolvSatz"
+                  data-type="number" value="0,06" inputmode="decimal">
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="bgSatz">
+                Unfallversicherung (BG)
+                <span class="form-label__help" title="Berufsgenossenschaftsbeitrag, vom Arbeitgeber zu tragen">?</span>
+              </label>
+              <div class="input-wrapper">
+                <input type="text" id="bgSatz" class="form-input form-input--percent" data-field="bgSatz"
+                  data-type="number" value="1,20" inputmode="decimal">
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── RIGHT: Results ── -->
+      <div class="calc-results-wrap">
+        <div class="results-panel">
+          <div class="results-panel__header">
+            <h3>Arbeitgeberkosten</h3>
+          </div>
+          <div class="results-panel__body">
+
+            <!-- Total highlight -->
+            <div class="result-netto">
+              <div class="result-netto__label">Gesamte Personalkosten</div>
+              <div class="result-netto__value" id="res-total" style="color:var(--color-primary)">—</div>
+              <div class="result-netto__period" id="res-period">pro Monat</div>
+            </div>
+
+            <!-- Donut Chart -->
+            <div id="chart-container"></div>
+            <div class="chart-legend"></div>
+
+            <!-- Breakdown -->
+            <div class="result-rows">
+              <div class="result-row result-row--header">
+                <span>Bruttolohn</span>
+                <span class="result-row__value" id="res-brutto">—</span>
+              </div>
+
+              <div class="result-row result-row--header">
+                <span>Arbeitgeberanteil Sozialversicherung</span>
+                <span></span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Krankenversicherung</span>
+                <span class="result-row__value" id="res-ag-kv">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Pflegeversicherung</span>
+                <span class="result-row__value" id="res-ag-pv">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Rentenversicherung</span>
+                <span class="result-row__value" id="res-ag-rv">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Arbeitslosenversicherung</span>
+                <span class="result-row__value" id="res-ag-av">—</span>
+              </div>
+
+              <div class="result-row result-row--header">
+                <span>Umlagen</span>
+                <span></span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">U1 — Entgeltfortzahlung</span>
+                <span class="result-row__value" id="res-u1">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">U2 — Mutterschaft</span>
+                <span class="result-row__value" id="res-u2">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Insolvenzgeldumlage</span>
+                <span class="result-row__value" id="res-insolv">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Unfallversicherung (BG)</span>
+                <span class="result-row__value" id="res-bg">—</span>
+              </div>
+
+              <div class="result-row result-row--total">
+                <span>Gesamte Lohnnebenkosten</span>
+                <span class="result-row__value" id="res-nebenkosten">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Aufschlag auf Brutto</span>
+                <span class="result-row__value" id="res-aufschlag" style="color:var(--color-accent-dark)">—</span>
+              </div>
+            </div>
+
+            <!-- Yearly summary -->
+            <div
+              style="margin-top:var(--space-6);padding-top:var(--space-4);border-top:1px solid var(--color-border-light)">
+              <div class="result-row">
+                <span class="result-row__label">Jahreskosten gesamt</span>
+                <span class="result-row__value" id="res-total-jahr"
+                  style="font-size:var(--text-base);color:var(--color-primary)">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Jahres-Bruttolohn</span>
+                <span class="result-row__value" id="res-brutto-jahr">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Jahres-Lohnnebenkosten</span>
+                <span class="result-row__value" id="res-nebenkosten-jahr">—</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════ -->
+    <!-- SEO CONTENT -->
+    <!-- ══════════════════════════════════════════════════ -->
+    <section class="content-section">
+
+      <h2>Was kostet ein Mitarbeiter den Arbeitgeber wirklich?</h2>
+      <p>
+        Das Bruttogehalt ist nur ein Teil der tatsächlichen Personalkosten. Arbeitgeber zahlen zusätzlich
+        Sozialversicherungsbeiträge, Umlagen und ggf. weitere Lohnnebenkosten. Dieser Rechner zeigt Ihnen
+        transparent die <strong>gesamten Arbeitgeberkosten</strong> für einen Mitarbeiter in Deutschland im
+        Jahr 2026.
+      </p>
+
+      <h2>Lohnnebenkosten 2026 im Überblick</h2>
+      <p>
+        Die Lohnnebenkosten setzen sich aus dem Arbeitgeberanteil zur Sozialversicherung und den Umlagen
+        zusammen. Die wichtigsten Beitragssätze für 2026:
+      </p>
+      <ul>
+        <li><strong>Krankenversicherung:</strong> 7,3% (zzgl. halber Zusatzbeitrag, Ø 1,45%) = ca. 8,75% AG-Anteil</li>
+        <li><strong>Pflegeversicherung:</strong> Abhängig vom Bundesland und Kinderstatus des Arbeitnehmers (AG-Anteil
+          ca. 1,3–1,7%)</li>
+        <li><strong>Rentenversicherung:</strong> 9,3% AG-Anteil</li>
+        <li><strong>Arbeitslosenversicherung:</strong> 1,3% AG-Anteil</li>
+        <li><strong>Umlagen (U1, U2, Insolvenzgeld):</strong> Variieren je nach Krankenkasse und Unternehmensgröße</li>
+      </ul>
+      <p>
+        Insgesamt betragen die Lohnnebenkosten in der Regel <strong>ca. 20–22%</strong> des Bruttogehalts —
+        abhängig von der individuellen Situation des Arbeitnehmers.
+      </p>
+
+      <h3>Beitragsbemessungsgrenzen 2026</h3>
+      <p>
+        Die Sozialversicherungsbeiträge werden nur bis zu bestimmten Einkommensgrenzen berechnet. Für 2026
+        gelten folgende Beitragsbemessungsgrenzen:
+      </p>
+      <ul>
+        <li><strong>KV und PV:</strong> 5.812,50 € monatlich (69.750 € jährlich)</li>
+        <li><strong>RV und AV:</strong> 8.450,00 € monatlich (101.400 € jährlich)</li>
+      </ul>
+      <p>
+        Bei Gehältern oberhalb dieser Grenzen steigen die Arbeitgeberkosten nicht weiter proportional an —
+        der prozentuale Aufschlag sinkt.
+      </p>
+
+      <h3>Umlagen: U1, U2 und Insolvenzgeldumlage</h3>
+      <p>
+        Neben den Sozialversicherungsbeiträgen zahlen Arbeitgeber drei Umlagen, die ausschließlich vom
+        Arbeitgeber getragen werden:
+      </p>
+      <ul>
+        <li><strong>U1 (Entgeltfortzahlung):</strong> Finanziert die Lohnfortzahlung im Krankheitsfall.
+          Der Satz variiert je nach Krankenkasse und gewähltem Erstattungssatz (typisch: 1,0–3,3%).</li>
+        <li><strong>U2 (Mutterschaftsaufwendungen):</strong> Finanziert Mutterschutzleistungen. Wird von
+          allen Arbeitgebern gezahlt, unabhängig von der Belegschaft (typisch: 0,2–0,6%).</li>
+        <li><strong>Insolvenzgeldumlage:</strong> Sichert Arbeitnehmer bei Insolvenz des Arbeitgebers ab.
+          Bundeseinheitlich 0,06% für 2026.</li>
+      </ul>
+
+      <h2>Berechnung der Arbeitgeberkosten — Beispiel</h2>
+      <p>
+        Ein Mitarbeiter mit 3.500 € Bruttogehalt in Nordrhein-Westfalen, gesetzlich versichert, kinderlos,
+        Ø-Zusatzbeitrag von 2,9% und Standard-Umlagen:
+      </p>
+      <ul>
+        <li>Bruttolohn: 3.500,00 €</li>
+        <li>AG-Anteil Sozialversicherung: ca. 735 €</li>
+        <li>Umlagen (U1 + U2 + Insolvenz): ca. 77 €</li>
+        <li><strong>Gesamte Personalkosten: ca. 4.312 €</strong></li>
+      </ul>
+      <p>
+        Das entspricht einem Aufschlag von ca. <strong>23,2%</strong> auf das Bruttogehalt.
+      </p>
+
+      <h2>Häufige Fragen zum Arbeitgeber-Brutto-Rechner</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            Welche Kosten kommen zusätzlich zum Bruttolohn auf den Arbeitgeber zu?
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer__inner">
+              Der Arbeitgeber trägt neben dem Bruttolohn den Arbeitgeberanteil zur Kranken-, Pflege-,
+              Renten- und Arbeitslosenversicherung sowie die Umlagen U1, U2 und die Insolvenzgeldumlage.
+              Je nach Unternehmen können weitere Kosten hinzukommen, z.&nbsp;B. betriebliche Altersvorsorge,
+              Berufsgenossenschaftsbeiträge oder vermögenswirksame Leistungen.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            Was ist der Unterschied zwischen U1 und U2?
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer__inner">
+              Die U1 finanziert die Erstattung von Lohnfortzahlungskosten im Krankheitsfall. Die U2 deckt
+              Aufwendungen bei Mutterschaft (Zuschuss zum Mutterschaftsgeld, Mutterschutzlohn). Beide werden
+              ausschließlich vom Arbeitgeber getragen, die Sätze variieren je nach Krankenkasse.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            Wie hoch sind die Lohnnebenkosten in Prozent?
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer__inner">
+              Die gesetzlichen Lohnnebenkosten betragen für Arbeitgeber typischerweise zwischen 20% und 22%
+              des Bruttogehalts. Der genaue Prozentsatz hängt von der Krankenkasse (Zusatzbeitrag),
+              dem Bundesland (PV-Satz in Sachsen weicht ab), dem Kinderstatus des Mitarbeiters und den
+              individuellen Umlagesätzen ab.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            Zahlt der Arbeitgeber auch bei einem Minijob Sozialversicherung?
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer__inner">
+              Ja. Bei einem Minijob (bis 556 € monatlich in 2026) zahlt der Arbeitgeber pauschale Beiträge:
+              13% KV, 15% RV und 2% pauschale Lohnsteuer sowie Umlagen. Die Minijob-Zentrale bei der
+              Deutschen Rentenversicherung Knappschaft-Bahn-See ist der zentrale Ansprechpartner.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            Gelten die Beitragssätze in Ost und West gleich?
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer__inner">
+              Seit 2025 gibt es einheitliche Beitragsbemessungsgrenzen für die Renten- und
+              Arbeitslosenversicherung in Ost und West. Der einzige verbliebene Unterschied betrifft
+              die Pflegeversicherung in Sachsen, wo der Arbeitnehmer 0,5% mehr und der Arbeitgeber
+              entsprechend weniger zahlt.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+</main>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- Schema.org Markup -->
+<!-- ══════════════════════════════════════════════════ -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Arbeitgeber-Brutto-Rechner 2026",
+  "description": "Berechnen Sie die gesamten Personalkosten für Arbeitgeber in Deutschland: Bruttolohn plus Lohnnebenkosten (Sozialversicherung und Umlagen).",
+  "url": "https://www.rechner-online.info/gehaltsrechner-arbeitgeber",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "inLanguage": "de"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Welche Kosten kommen zusätzlich zum Bruttolohn auf den Arbeitgeber zu?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Der Arbeitgeber trägt neben dem Bruttolohn den Arbeitgeberanteil zur Kranken-, Pflege-, Renten- und Arbeitslosenversicherung sowie die Umlagen U1, U2 und die Insolvenzgeldumlage."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Wie hoch sind die Lohnnebenkosten in Prozent?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Die gesetzlichen Lohnnebenkosten betragen für Arbeitgeber typischerweise zwischen 20% und 22% des Bruttogehalts, abhängig von Krankenkasse, Bundesland und Kinderstatus."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Zahlt der Arbeitgeber auch bei einem Minijob Sozialversicherung?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja. Bei einem Minijob bis 556 € monatlich zahlt der Arbeitgeber pauschale Beiträge: 13% KV, 15% RV und 2% pauschale Lohnsteuer sowie Umlagen."
+      }
+    }
+  ]
+}
+</script>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PAGE-SPECIFIC CALCULATION SCRIPT -->
+<!-- ══════════════════════════════════════════════════ -->
+<script>
+  (function () {
+    'use strict';
+
+    const fmt = Steuer2026.formatEuro;
+    const C = Steuer2026.CONST;
+
+    // ── UI toggles ──
+    function setupToggles() {
+      const kvRadios = document.querySelectorAll('input[name="kvArt"]');
+      const kinderRadios = document.querySelectorAll('input[name="hatKinder"]');
+
+      kvRadios.forEach(r => r.addEventListener('change', () => {
+        document.getElementById('zusatzbeitrag-wrap').style.display = r.value === 'gesetzlich' && r.checked ? '' : 'none';
+        document.getElementById('pkv-wrap').style.display = r.value === 'privat' && r.checked ? '' : 'none';
+      }));
+
+      kinderRadios.forEach(r => r.addEventListener('change', () => {
+        document.getElementById('kinder-anzahl-wrap').style.display =
+          document.getElementById('kinder-ja').checked ? '' : 'none';
+      }));
+    }
+
+    // ── Main calculation ──
+    function berechne(v) {
+      const isJahr = v.zeitraum === 'jahr';
+      const bruttoMonat = isJahr ? v.brutto / 12 : v.brutto;
+      const bruttoJahr = isJahr ? v.brutto : v.brutto * 12;
+
+      if (bruttoMonat <= 0 || isNaN(bruttoMonat)) return;
+
+      // KV
+      const kvZusatz = (v.kvZusatz || 2.9) / 100;
+      const kvArt = v.kvArt || 'gesetzlich';
+      const isSachsen = v.bundesland === 'Sachsen';
+
+      let sv;
+      let isMinijob = bruttoMonat <= (C.MINIJOB_GRENZE || 538); // C.MINIJOB_GRENZE está seteado a 556 de cara a 2026/2025
+
+      if (isMinijob) {
+        // Reglas Minijob (Gewerblich): 13% KV, 15% RV, 2% Pauschalsteuer
+        // No paga AV ni PV patronal
+        sv = {
+          kv: { an: 0, ag: round2(bruttoMonat * 0.13) },
+          pv: { an: 0, ag: 0 },
+          rv: { an: 0, ag: round2(bruttoMonat * 0.15) },
+          av: { an: 0, ag: 0 }
+        };
+        // Pauschalsteuer sumada artificialmente a SV para simplificar el desglose patronal
+        const pauschalsteuer = round2(bruttoMonat * 0.02);
+        sv.summeAG = sv.kv.ag + sv.pv.ag + sv.rv.ag + sv.av.ag + pauschalsteuer;
+
+        // Mostrar al usuario en la etiqueta que esto incluye la Pauschalsteuer
+        document.querySelector('#res-ag-pv').parentElement.style.display = 'none';
+        document.querySelector('#res-ag-av').parentElement.style.display = 'none';
+        document.querySelector('#res-ag-kv').previousElementSibling.textContent = 'KV (Pauschal 13%)';
+        document.querySelector('#res-ag-rv').previousElementSibling.textContent = 'RV (Pauschal 15%)';
+
+        // Update or add pauschalsteuer node if needed, using AV spot
+        document.querySelector('#res-ag-av').parentElement.style.display = '';
+        document.querySelector('#res-ag-av').previousElementSibling.textContent = 'Pauschalsteuer (2%)';
+        document.querySelector('#res-ag-av').id = 'res-pauschalsteuer';
+        sv.av.ag = pauschalsteuer; // Hack to use the existing UI slot
+      } else {
+        // Restore labels
+        document.querySelector('#res-ag-kv').previousElementSibling.textContent = 'Krankenversicherung';
+        document.querySelector('#res-ag-pv').parentElement.style.display = '';
+        document.querySelector('#res-ag-rv').previousElementSibling.textContent = 'Rentenversicherung';
+        const possAvNode = document.querySelector('#res-pauschalsteuer') || document.querySelector('#res-ag-av');
+        possAvNode.parentElement.style.display = '';
+        possAvNode.previousElementSibling.textContent = 'Arbeitslosenversicherung';
+        possAvNode.id = 'res-ag-av';
+
+        // Sozialversicherung via engine
+        sv = Steuer2026.sozialversicherung({
+          bruttoMonat: bruttoMonat,
+          bundesland: v.bundesland || 'Nordrhein-Westfalen',
+          krankenversicherung: kvArt,
+          kvZusatzbeitrag: kvZusatz,
+          pkvBeitrag: v.pkvBeitrag || 0,
+          arbeitgeberzuschussPKV: true,
+          rentenversichert: true,
+          arbeitslosenversichert: true,
+          kinderAnzahl: v.hatKinder === 'ja' ? (v.kinderAnzahl || 1) : 0,
+          hatKinder: v.hatKinder === 'ja',
+          alter: v.alter || 30,
+        });
+      }
+
+      // Umlagen (employer-only, applied to full brutto — no BBG)
+      const u1 = round2(bruttoMonat * ((v.u1Satz || 1.7) / 100));
+      const u2 = round2(bruttoMonat * ((v.u2Satz || 0.44) / 100));
+      const insolv = round2(bruttoMonat * ((v.insolvSatz || 0.06) / 100));
+      const bg = round2(bruttoMonat * ((v.bgSatz || 1.2) / 100));
+      const umlagenGesamt = round2(u1 + u2 + insolv + bg);
+
+      const nebenkosten = round2(sv.summeAG + umlagenGesamt);
+      const gesamtMonat = round2(bruttoMonat + nebenkosten);
+      const gesamtJahr = round2(gesamtMonat * 12);
+      const aufschlag = bruttoMonat > 0 ? round2(nebenkosten / bruttoMonat * 100) : 0;
+
+      // ── Render results ──
+      const displayMonat = isJahr ? gesamtJahr : gesamtMonat;
+
+      document.getElementById('res-total').textContent = fmt(isJahr ? gesamtJahr : gesamtMonat);
+      document.getElementById('res-period').textContent = isJahr ? 'pro Jahr' : 'pro Monat';
+
+      const mult = isJahr ? 12 : 1;
+      document.getElementById('res-brutto').textContent = fmt(bruttoMonat * mult);
+      document.getElementById('res-ag-kv').textContent = fmt(sv.kv.ag * mult);
+      document.getElementById('res-ag-pv').textContent = fmt(sv.pv.ag * mult);
+      document.getElementById('res-ag-rv').textContent = fmt(sv.rv.ag * mult);
+      document.getElementById('res-ag-av').textContent = fmt(sv.av.ag * mult);
+      document.getElementById('res-u1').textContent = fmt(u1 * mult);
+      document.getElementById('res-u2').textContent = fmt(u2 * mult);
+      document.getElementById('res-insolv').textContent = fmt(insolv * mult);
+      document.getElementById('res-bg').textContent = fmt(bg * mult);
+      document.getElementById('res-nebenkosten').textContent = fmt(nebenkosten * mult);
+      document.getElementById('res-aufschlag').textContent = aufschlag.toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %';
+
+      document.getElementById('res-total-jahr').textContent = fmt(gesamtJahr);
+      document.getElementById('res-brutto-jahr').textContent = fmt(bruttoJahr);
+      document.getElementById('res-nebenkosten-jahr').textContent = fmt(round2(nebenkosten * 12));
+
+      // ── Donut chart (employer perspective) ──
+      RechnerUI.drawDonut('chart-container', [
+        { label: 'Bruttolohn', value: bruttoMonat, color: '#1a3a5c' },
+        { label: 'AG Krankenversicherung', value: sv.kv.ag, color: '#2a5a8c' },
+        { label: 'AG Pflegeversicherung', value: sv.pv.ag, color: '#4a90c4' },
+        { label: 'AG Rentenversicherung', value: sv.rv.ag, color: '#e8870e' },
+        { label: 'AG Arbeitslosenvers.', value: sv.av.ag, color: '#f5a623' },
+        { label: 'Umlagen & BG', value: umlagenGesamt, color: '#6b46c1' },
+      ], fmt(gesamtMonat), 'AG-Kosten/Monat');
+    }
+
+    function round2(n) { return Math.round(n * 100) / 100; }
+
+    // ── Init ──
+    document.addEventListener('DOMContentLoaded', () => {
+      setupToggles();
+      RechnerUI.bindCalculation('calc-form', berechne);
+    });
+  })();
+</script>
+
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" class="site-logo" style="margin-bottom:var(--space-4)">
+          <span class="site-logo__icon">R</span>
+          <span>Rechner-Online</span>
+        </a>
+        <p>Kostenlose Online-Rechner für Gehalt, Steuern, Rente und Sozialversicherung in Deutschland. Alle Berechnungen basieren auf den aktuellen gesetzlichen Vorgaben für das Jahr 2026.</p>
+      </div>
+      <div>
+        <h4>Gehaltsrechner</h4>
+        <div class="site-footer__links">
+          <a href="/brutto-netto-rechner">Brutto-Netto-Rechner</a>
+          <a href="/gehaltsrechner-arbeitgeber">Arbeitgeberrechner</a>
+          <a href="/geldwerter-vorteil">Firmenwagenrechner</a>
+          <a href="/teilzeitrechner">Teilzeitrechner</a>
+          <a href="/kurzarbeitergeld">Kurzarbeitergeld</a>
+          <a href="/pendlerpauschale">Pendlerpauschale</a>
+          <a href="/elterngeldrechner">Elterngeldrechner</a>
+        </div>
+      </div>
+      <div>
+        <h4>Rente &amp; Soziales</h4>
+        <div class="site-footer__links">
+          <a href="/rentenrechner">Rentenrechner</a>
+          <a href="/rentenpunkte">Rentenpunkte</a>
+          <a href="/riester-rente">Riester-Rente</a>
+          <a href="/witwenrente">Witwenrente</a>
+          <a href="/arbeitslosengeld-rechner">ALG I Rechner</a>
+          <a href="/buergergeld-rechner">Bürgergeld</a>
+        </div>
+      </div>
+      <div>
+        <h4>Studium &amp; mehr</h4>
+        <div class="site-footer__links">
+          <a href="/bafoeg-rechner">BAföG-Rechner</a>
+          <a href="/bafoeg-rueckzahlung">BAföG-Rückzahlung</a>
+          <a href="/grundsicherung">Grundsicherung</a>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>&copy; 2026 Rechner-Online.info &mdash; Alle Angaben ohne Gewähr</span>
+      <div class="site-footer__legal">
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

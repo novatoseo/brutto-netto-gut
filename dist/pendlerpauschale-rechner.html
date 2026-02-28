@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>"Pendlerpauschale-Rechner 2026 – Entfernungspauschale berechnen"</title>
+  <meta name="description" content=""Pendlerpauschale 2026 berechnen: Ermitteln Sie Ihre Entfernungspauschale, den Überschuss über den Pauschbetrag und Ihre tatsächliche Steuerersparnis — inklusive erhöhter Fernpendlerpauschale ab dem 21. Kilometer."">
+  <link rel="canonical" href="https://bruttonetto-sigma.vercel.app/pendlerpauschale-rechner">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content=""Pendlerpauschale-Rechner 2026 – Entfernungspauschale berechnen"">
+  <meta property="og:description" content=""Pendlerpauschale 2026 berechnen: Ermitteln Sie Ihre Entfernungspauschale, den Überschuss über den Pauschbetrag und Ihre tatsächliche Steuerersparnis — inklusive erhöhter Fernpendlerpauschale ab dem 21. Kilometer."">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+<link rel="stylesheet" href="/css/bundle.css">
+
+  </style>
+</head>
+<body>
+<body>
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<header class="site-header" role="banner">
+  <div class="container">
+    <div class="site-header__inner">
+      <a href="/" class="site-logo" aria-label="Rechner-Online.info Startseite">
+        <span class="site-logo__icon">R</span>
+        <span>Rechner-Online<span class="site-logo__year">2026</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <nav class="main-nav" role="navigation" aria-label="Hauptnavigation">
+        <a href="/" class="main-nav__link ">Startseite</a>
+        <a href="/brutto-netto-rechner" class="main-nav__link ">Gehaltsrechner</a>
+        <a href="/geldwerter-vorteil" class="main-nav__link ">Firmenwagen</a>
+        <a href="/teilzeitrechner" class="main-nav__link ">Teilzeit</a>
+        <a href="/arbeitslosengeld-rechner" class="main-nav__link ">ALG I</a>
+        <a href="/rentenrechner" class="main-nav__link ">Rente</a>
+        <a href="/blog" class="main-nav__link ">Blog</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   STEUER-CONSTANTS — Datos Fiscales y Tarifas
+   ══════════════════════════════════════════════════════════ */
+
+const SteuerConstants = (() => {
+    'use strict';
+
+    const CONST = Object.freeze({
+        YEAR: 2026,
+
+        // Grundfreibetrag §32a EStG
+        GRUNDFREIBETRAG: 12348,
+
+        // Kinderfreibetrag
+        KINDERFREIBETRAG: 9756,
+
+        // Einkommensteuertarif §32a — zone boundaries
+        TARIF_ZONE2_BIS: 17005,
+        TARIF_ZONE3_BIS: 66760,
+        TARIF_ZONE4_BIS: 277825,
+
+        // Einkommensteuertarif §32a — coefficients
+        TARIF_ZONE2_A: 922.98,
+        TARIF_ZONE2_B: 1400,
+        TARIF_ZONE3_A: 181.19,
+        TARIF_ZONE3_B: 2397,
+        TARIF_ZONE3_C: 1025.38,
+        TARIF_ZONE4_SATZ: 0.42,
+        TARIF_ZONE4_ABZUG: 10636.31,
+        TARIF_ZONE5_SATZ: 0.45,
+        TARIF_ZONE5_ABZUG: 18971.06,
+
+        // Solidaritätszuschlag
+        SOLI_SATZ: 0.055,
+        SOLI_FREIGRENZE: 18130,
+        SOLI_FREIGRENZE_VERHEIRATET: 36260,
+
+        // Kirchensteuer by Bundesland
+        KIRCHENSTEUER: {
+            'Baden-Württemberg': 0.08,
+            'Bayern': 0.08,
+            'Berlin': 0.09,
+            'Brandenburg': 0.09,
+            'Bremen': 0.09,
+            'Hamburg': 0.09,
+            'Hessen': 0.09,
+            'Mecklenburg-Vorpommern': 0.09,
+            'Niedersachsen': 0.09,
+            'Nordrhein-Westfalen': 0.09,
+            'Rheinland-Pfalz': 0.09,
+            'Saarland': 0.09,
+            'Sachsen': 0.09,
+            'Sachsen-Anhalt': 0.09,
+            'Schleswig-Holstein': 0.09,
+            'Thüringen': 0.09,
+        },
+
+        // ── Sozialversicherung 2026 ──
+        BBG_KV_MONAT: 5812.50,
+        BBG_RV_MONAT: 8450.00,
+
+        KV_SATZ: 0.146,
+        KV_ZUSATZ_DEFAULT: 0.029,
+        PV_SATZ: 0.036,
+        RV_SATZ: 0.186,
+        AV_SATZ: 0.026,
+
+        // Pflegeversicherung
+        PV_AN_RATE: {
+            kinderlos: 0.023,
+            kinder_1: 0.017,
+            kinder_2: 0.0145,
+            kinder_3: 0.012,
+            kinder_4: 0.0095,
+            kinder_5plus: 0.007,
+        },
+
+        PV_SACHSEN_AN_EXTRA: 0.005,
+        MINIJOB_GRENZE: 556,
+        VERSICHERUNGSPFLICHTGRENZE: 77400,
+        WERBUNGSKOSTEN_PAUSCHALE: 1230,
+        SONDERAUSGABEN_PAUSCHALE: 36,
+        VORSORGE_MAX_KV: 1900,
+        VORSORGE_MAX_KV_3: 3000,
+        MONTHS: 12,
+    });
+
+    const BUNDESLAENDER = [
+        'Baden-Württemberg', 'Bayern', 'Berlin', 'Brandenburg',
+        'Bremen', 'Hamburg', 'Hessen', 'Mecklenburg-Vorpommern',
+        'Niedersachsen', 'Nordrhein-Westfalen', 'Rheinland-Pfalz',
+        'Saarland', 'Sachsen', 'Sachsen-Anhalt',
+        'Schleswig-Holstein', 'Thüringen'
+    ];
+
+    function einkommensteuer(zvE) {
+        zvE = Math.floor(zvE);
+        if (zvE <= 0) return 0;
+
+        let est;
+        if (zvE <= CONST.GRUNDFREIBETRAG) {
+            est = 0;
+        } else if (zvE <= CONST.TARIF_ZONE2_BIS) {
+            const y = (zvE - CONST.GRUNDFREIBETRAG) / 10000;
+            est = (CONST.TARIF_ZONE2_A * y + CONST.TARIF_ZONE2_B) * y;
+        } else if (zvE <= CONST.TARIF_ZONE3_BIS) {
+            const z = (zvE - CONST.TARIF_ZONE2_BIS) / 10000;
+            est = (CONST.TARIF_ZONE3_A * z + CONST.TARIF_ZONE3_B) * z + CONST.TARIF_ZONE3_C;
+        } else if (zvE <= CONST.TARIF_ZONE4_BIS) {
+            est = CONST.TARIF_ZONE4_SATZ * zvE - CONST.TARIF_ZONE4_ABZUG;
+        } else {
+            est = CONST.TARIF_ZONE5_SATZ * zvE - CONST.TARIF_ZONE5_ABZUG;
+        }
+        return Math.floor(est);
+    }
+
+    return { CONST, BUNDESLAENDER, einkommensteuer };
+})();
+
+if (typeof window !== 'undefined') window.SteuerConstants = SteuerConstants;
+if (typeof module !== 'undefined') module.exports = SteuerConstants;
+
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   STEUERRECHNER 2026 — German Tax Calculation Engine
+   ══════════════════════════════════════════════════════════ */
+
+const Steuer2026 = (() => {
+  'use strict';
+
+  // Usar SteuerConstants global si existe, o local para Node
+  const st = typeof window !== 'undefined' ? window.SteuerConstants : require('./steuer-constants');
+  const CONST = st.CONST;
+  const einkommensteuer = st.einkommensteuer;
+  const BUNDESLAENDER = st.BUNDESLAENDER;
+
+  function lohnsteuer(params) {
+    const {
+      bruttoJahr,
+      steuerklasse = 1,
+      kirchensteuer = false,
+      bundesland = 'Nordrhein-Westfalen',
+      kinderfreibetrag = 0,
+      steuerfreibetrag = 0,
+      geldwerterVorteil = 0,
+    } = params;
+
+    const brutto = bruttoJahr + geldwerterVorteil * 12;
+    const isSplitting = steuerklasse === 3 || steuerklasse === 4;
+    const isPartnerLow = steuerklasse === 5;
+    const isStKl6 = steuerklasse === 6;
+
+    const werbungskosten = isStKl6 ? 0 : CONST.WERBUNGSKOSTEN_PAUSCHALE;
+    const sonderausgaben = isStKl6 ? 0 : CONST.SONDERAUSGABEN_PAUSCHALE;
+
+    const bbgRvJahr = CONST.BBG_RV_MONAT * 12;
+    const rvBrutto = Math.min(brutto, bbgRvJahr);
+    const vorsorgeRV = rvBrutto * (CONST.RV_SATZ / 2);
+
+    const bbgKvJahr = CONST.BBG_KV_MONAT * 12;
+    const kvBrutto = Math.min(brutto, bbgKvJahr);
+    const vorsorgeKV = kvBrutto * ((CONST.KV_SATZ + CONST.KV_ZUSATZ_DEFAULT) / 2);
+
+    const vorsorgepauschale = vorsorgeRV + vorsorgeKV;
+    let zvE = brutto - werbungskosten - sonderausgaben - vorsorgepauschale - steuerfreibetrag;
+    const kinderfreibetragJahr = kinderfreibetrag * CONST.KINDERFREIBETRAG;
+
+    let lstJahr;
+    if (steuerklasse === 3) {
+      zvE = Math.max(0, zvE);
+      lstJahr = einkommensteuer(zvE / 2) * 2;
+    } else if (steuerklasse === 5) {
+      zvE = Math.max(0, zvE);
+      lstJahr = einkommensteuer(zvE);
+    } else if (steuerklasse === 2) {
+      zvE = Math.max(0, zvE - 4260);
+      lstJahr = einkommensteuer(zvE);
+    } else if (steuerklasse === 6) {
+      zvE = Math.max(0, brutto - vorsorgepauschale);
+      lstJahr = einkommensteuer(zvE);
+    } else {
+      zvE = Math.max(0, zvE);
+      lstJahr = einkommensteuer(zvE);
+    }
+
+    const soliFreigrenze = (steuerklasse === 3)
+      ? CONST.SOLI_FREIGRENZE_VERHEIRATET
+      : CONST.SOLI_FREIGRENZE;
+
+    const zvEFuerSoli = Math.max(0, zvE - kinderfreibetragJahr);
+    let lstFuerSoli;
+    if (steuerklasse === 3) {
+      lstFuerSoli = einkommensteuer(zvEFuerSoli / 2) * 2;
+    } else {
+      lstFuerSoli = einkommensteuer(zvEFuerSoli);
+    }
+
+    let soli = 0;
+    if (lstFuerSoli > soliFreigrenze) {
+      soli = lstFuerSoli * CONST.SOLI_SATZ;
+      const milderung = (lstFuerSoli - soliFreigrenze) * 0.119;
+      soli = Math.min(soli, milderung);
+    }
+    soli = Math.floor(soli * 100) / 100;
+
+    let kist = 0;
+    if (kirchensteuer) {
+      const kistSatz = CONST.KIRCHENSTEUER[bundesland] || 0.09;
+      let lstFuerKist;
+      if (steuerklasse === 3) {
+        lstFuerKist = einkommensteuer(Math.max(0, zvE - kinderfreibetragJahr) / 2) * 2;
+      } else {
+        lstFuerKist = einkommensteuer(Math.max(0, zvE - kinderfreibetragJahr));
+      }
+      kist = lstFuerKist * kistSatz;
+    }
+    kist = Math.floor(kist * 100) / 100;
+
+    return {
+      lohnsteuer: Math.round(lstJahr * 100) / 100,
+      soli: soli,
+      kirchensteuer: kist,
+      steuerGesamt: Math.round((lstJahr + soli + kist) * 100) / 100,
+    };
+  }
+
+  function sozialversicherung(params) {
+    const {
+      bruttoMonat,
+      bundesland = 'Nordrhein-Westfalen',
+      krankenversicherung = 'gesetzlich',
+      kvZusatzbeitrag = CONST.KV_ZUSATZ_DEFAULT,
+      pkvBeitrag = 0,
+      arbeitgeberzuschussPKV = true,
+      rentenversichert = true,
+      arbeitslosenversichert = true,
+      kinderAnzahl = 0,
+      hatKinder = false,
+      alter = 30,
+    } = params;
+
+    const isSachsen = bundesland === 'Sachsen';
+    const result = {
+      kv: { an: 0, ag: 0 },
+      pv: { an: 0, ag: 0 },
+      rv: { an: 0, ag: 0 },
+      av: { an: 0, ag: 0 },
+      summeAN: 0,
+      summeAG: 0,
+    };
+
+    if (krankenversicherung === 'gesetzlich' || krankenversicherung === 'freiwillig') {
+      const basisKV = Math.min(bruttoMonat, CONST.BBG_KV_MONAT);
+      const kvAnSatz = (CONST.KV_SATZ / 2) + (kvZusatzbeitrag / 2);
+      const kvAgSatz = (CONST.KV_SATZ / 2) + (kvZusatzbeitrag / 2);
+      result.kv.an = round2(basisKV * kvAnSatz);
+      result.kv.ag = round2(basisKV * kvAgSatz);
+    } else if (krankenversicherung === 'privat') {
+      result.kv.an = round2(pkvBeitrag);
+      if (arbeitgeberzuschussPKV) {
+        const maxAGZuschuss = Math.min(bruttoMonat, CONST.BBG_KV_MONAT) *
+          ((CONST.KV_SATZ / 2) + (CONST.KV_ZUSATZ_DEFAULT / 2));
+        result.kv.ag = round2(Math.min(pkvBeitrag / 2, maxAGZuschuss));
+      }
+    }
+
+    if (krankenversicherung !== 'privat') {
+      const basisPV = Math.min(bruttoMonat, CONST.BBG_KV_MONAT);
+      let pvAnRate;
+      if (!hatKinder && alter >= 23) {
+        pvAnRate = CONST.PV_AN_RATE.kinderlos;
+      } else if (kinderAnzahl <= 1) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_1;
+      } else if (kinderAnzahl === 2) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_2;
+      } else if (kinderAnzahl === 3) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_3;
+      } else if (kinderAnzahl === 4) {
+        pvAnRate = CONST.PV_AN_RATE.kinder_4;
+      } else {
+        pvAnRate = CONST.PV_AN_RATE.kinder_5plus;
+      }
+
+      if (isSachsen) pvAnRate += CONST.PV_SACHSEN_AN_EXTRA;
+      result.pv.an = round2(basisPV * pvAnRate);
+      result.pv.ag = round2(basisPV * (CONST.PV_SATZ - pvAnRate));
+    }
+
+    if (rentenversichert) {
+      const basisRV = Math.min(bruttoMonat, CONST.BBG_RV_MONAT);
+      result.rv.an = round2(basisRV * (CONST.RV_SATZ / 2));
+      result.rv.ag = round2(basisRV * (CONST.RV_SATZ / 2));
+    }
+
+    if (arbeitslosenversichert) {
+      const basisAV = Math.min(bruttoMonat, CONST.BBG_RV_MONAT);
+      result.av.an = round2(basisAV * (CONST.AV_SATZ / 2));
+      result.av.ag = round2(basisAV * (CONST.AV_SATZ / 2));
+    }
+
+    result.summeAN = round2(result.kv.an + result.pv.an + result.rv.an + result.av.an);
+    result.summeAG = round2(result.kv.ag + result.pv.ag + result.rv.ag + result.av.ag);
+
+    return result;
+  }
+
+  function bruttoNetto(input) {
+    const {
+      brutto,
+      zeitraum = 'monat',
+      steuerklasse = 1,
+      bundesland = 'Nordrhein-Westfalen',
+      kirchensteuer = false,
+      krankenversicherung = 'gesetzlich',
+      kvZusatzbeitrag = CONST.KV_ZUSATZ_DEFAULT,
+      pkvBeitrag = 0,
+      arbeitgeberzuschussPKV = true,
+      rentenversichert = true,
+      arbeitslosenversichert = true,
+      hatKinder = false,
+      kinderfreibetrag = 0,
+      kinderUnter25 = 0,
+      alter = 30,
+      steuerfreibetrag = 0,
+      geldwerterVorteil = 0,
+    } = input;
+
+    const bruttoMonat = zeitraum === 'jahr' ? brutto / 12 : brutto;
+    const bruttoJahr = zeitraum === 'jahr' ? brutto : brutto * 12;
+
+    const steuern = lohnsteuer({
+      bruttoJahr,
+      steuerklasse,
+      kirchensteuer,
+      bundesland,
+      kinderfreibetrag,
+      steuerfreibetrag,
+      geldwerterVorteil,
+    });
+
+    const steuerMonat = {
+      lohnsteuer: round2(steuern.lohnsteuer / 12),
+      soli: round2(steuern.soli / 12),
+      kirchensteuer: round2(steuern.kirchensteuer / 12),
+      gesamt: round2(steuern.steuerGesamt / 12),
+    };
+
+    const sv = sozialversicherung({
+      bruttoMonat: bruttoMonat + geldwerterVorteil,
+      bundesland,
+      krankenversicherung,
+      kvZusatzbeitrag,
+      pkvBeitrag,
+      arbeitgeberzuschussPKV,
+      rentenversichert,
+      arbeitslosenversichert,
+      kinderAnzahl: kinderUnter25,
+      hatKinder,
+      alter,
+    });
+
+    const abzuegeMonat = round2(steuerMonat.gesamt + sv.summeAN);
+    const nettoMonat = round2(bruttoMonat - abzuegeMonat);
+    const nettoJahr = round2(nettoMonat * 12);
+
+    return {
+      input: { bruttoMonat, bruttoJahr, geldwerterVorteil, steuerklasse, bundesland },
+      steuern: {
+        lohnsteuer: steuerMonat.lohnsteuer,
+        soli: steuerMonat.soli,
+        kirchensteuer: steuerMonat.kirchensteuer,
+        gesamt: steuerMonat.gesamt,
+        lohnsteuerJahr: steuern.lohnsteuer,
+        soliJahr: steuern.soli,
+        kirchensteuerJahr: steuern.kirchensteuer,
+        gesamtJahr: steuern.steuerGesamt,
+      },
+      sozialversicherung: {
+        kv: sv.kv.an,
+        pv: sv.pv.an,
+        rv: sv.rv.an,
+        av: sv.av.an,
+        gesamt: sv.summeAN,
+        agKV: sv.kv.ag,
+        agPV: sv.pv.ag,
+        agRV: sv.rv.ag,
+        agAV: sv.av.ag,
+        agGesamt: sv.summeAG,
+      },
+      ergebnis: {
+        bruttoMonat,
+        bruttoJahr,
+        nettoMonat,
+        nettoJahr,
+        abzuegeMonat,
+        abzuegeJahr: round2(abzuegeMonat * 12),
+        steuerquote: bruttoMonat > 0 ? round2(steuerMonat.gesamt / bruttoMonat * 100) : 0,
+        svQuote: bruttoMonat > 0 ? round2(sv.summeAN / bruttoMonat * 100) : 0,
+        nettoQuote: bruttoMonat > 0 ? round2(nettoMonat / bruttoMonat * 100) : 0,
+      },
+    };
+  }
+
+  function round2(n) { return Math.round(n * 100) / 100; }
+
+  function formatEuro(n, decimals = 2) {
+    return n.toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + ' €';
+  }
+
+  function formatProzent(n, decimals = 1) {
+    return n.toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + ' %';
+  }
+
+  return {
+    CONST,
+    BUNDESLAENDER,
+    einkommensteuer,
+    lohnsteuer,
+    sozialversicherung,
+    bruttoNetto,
+    formatEuro,
+    formatProzent,
+  };
+})();
+
+if (typeof window !== 'undefined') window.Steuer2026 = Steuer2026;
+if (typeof module !== 'undefined') module.exports = Steuer2026;
+
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   UI UTILITIES — Shared UI helpers for all calculator pages
+   ══════════════════════════════════════════════════════════ */
+
+const RechnerUI = (() => {
+  'use strict';
+
+  // ── Helpers ──
+  const escapeHTML = (str) => String(str).replace(/[&<>'"]/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  }[char] || char));
+
+  // ── Mobile Navigation ──
+  function initNav() {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.querySelector('.main-nav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', nav.classList.contains('open'));
+      });
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+          nav.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  }
+
+  // ── FAQ Accordion ──
+  function initFAQ() {
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const answer = item.querySelector('.faq-answer');
+        const isOpen = item.classList.contains('open');
+
+        // Close all others
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          if (openItem !== item) {
+            openItem.classList.remove('open');
+            openItem.querySelector('.faq-answer').style.maxHeight = '0';
+          }
+        });
+
+        if (isOpen) {
+          item.classList.remove('open');
+          answer.style.maxHeight = '0';
+        } else {
+          item.classList.add('open');
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+      });
+    });
+  }
+
+  // ── Number Input Formatting ──
+  function initEuroInputs() {
+    document.querySelectorAll('.form-input[data-type="euro"]').forEach(input => {
+      input.addEventListener('blur', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val) && val > 0) {
+          input.value = val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      });
+      input.addEventListener('focus', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val)) {
+          input.value = val.toString().replace('.', ',');
+        }
+      });
+    });
+  }
+
+  /** Parse German number format (1.234,56 → 1234.56) */
+  function parseGermanNumber(str) {
+    if (typeof str === 'number') return str;
+    if (!str) return 0;
+
+    let s = str.toString().trim();
+
+    // If it has a comma, treat as German format.
+    if (s.includes(',')) {
+      return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    // If it has NO comma, check dots
+    const dotCount = (s.match(/\./g) || []).length;
+    if (dotCount > 1) {
+      // Multiple dots (e.g., 1.234.567) -> treat as thousand separators
+      return parseFloat(s.replace(/\./g, '')) || 0;
+    } else if (dotCount === 1) {
+      // Single dot. Is it a decimal or thousand separator?
+      const parts = s.split('.');
+      if (parts[1].length === 3) {
+        // "1.234" -> exactly 3 digits after dot, treat as thousand separator
+        return parseFloat(s.replace('.', '')) || 0;
+      }
+      // "1234.56" -> otherwise, treat as English decimal dot
+      return parseFloat(s) || 0;
+    }
+
+    // No dots, no commas
+    return parseFloat(s) || 0;
+  }
+
+  // ── Donut Chart ──
+  /**
+   * Draw a donut chart using SVG.
+   * @param {string} containerId - ID of the container element
+   * @param {Array} segments - [{label, value, color}]
+   * @param {string} centerText - Text to show in center
+   */
+  function drawDonut(containerId, segments, centerText, centerLabel) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const total = segments.reduce((sum, s) => sum + s.value, 0);
+    if (total <= 0) {
+      container.innerHTML = '<p style="text-align:center;color:var(--color-text-muted);padding:2rem;">Bitte Bruttoeinkommen eingeben</p>';
+      return;
+    }
+
+    const size = 200;
+    const cx = size / 2, cy = size / 2;
+    const outerR = 90, innerR = 60;
+    const gap = 0.02; // gap between segments in radians
+
+    let currentAngle = 0;
+    let paths = '';
+
+    segments.forEach(seg => {
+      if (seg.value <= 0) return;
+      const fraction = seg.value / total;
+      const startAngle = currentAngle + gap / 2;
+      const endAngle = currentAngle + fraction * Math.PI * 2 - gap / 2;
+
+      if (endAngle - startAngle < 0.01) {
+        currentAngle += fraction * Math.PI * 2;
+        return;
+      }
+
+      const x1o = cx + outerR * Math.cos(startAngle);
+      const y1o = cy + outerR * Math.sin(startAngle);
+      const x2o = cx + outerR * Math.cos(endAngle);
+      const y2o = cy + outerR * Math.sin(endAngle);
+      const x1i = cx + innerR * Math.cos(endAngle);
+      const y1i = cy + innerR * Math.sin(endAngle);
+      const x2i = cx + innerR * Math.cos(startAngle);
+      const y2i = cy + innerR * Math.sin(startAngle);
+
+      const largeArc = fraction > 0.5 ? 1 : 0;
+
+      const safeLabelTooltip = escapeHTML(`${seg.label}: ${Steuer2026.formatEuro(seg.value)}`);
+      paths += `<path d="M ${x1o} ${y1o} A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2o} ${y2o} L ${x1i} ${y1i} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x2i} ${y2i} Z" fill="${seg.color}" opacity="0.9"><title>${safeLabelTooltip}</title></path>`;
+
+      currentAngle += fraction * Math.PI * 2;
+    });
+
+    container.innerHTML = `
+      <div class="donut-chart">
+        <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Gehaltsaufteilung">
+          ${paths}
+        </svg>
+        <div class="donut-chart__center">
+          <div class="donut-chart__center-value">${escapeHTML(centerText)}</div>
+          <div class="donut-chart__center-label">${escapeHTML(centerLabel || '')}</div>
+        </div>
+      </div>
+    `;
+
+    // Legend
+    const legendHTML = segments.filter(s => s.value > 0).map(s =>
+      `<span class="chart-legend__item"><span class="chart-legend__dot" style="background:${s.color}"></span>${escapeHTML(s.label)}</span>`
+    ).join('');
+
+    // Insert legend after chart
+    const legendEl = container.parentElement.querySelector('.chart-legend');
+    if (legendEl) legendEl.innerHTML = legendHTML;
+  }
+
+  // ── Form Binding Helper ──
+  /**
+   * Collect all form values from a calculator form.
+   * Uses data-field attributes on inputs.
+   */
+  function collectFormValues(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return {};
+    const values = {};
+    form.querySelectorAll('[data-field]').forEach(el => {
+      const field = el.dataset.field;
+      const type = el.dataset.type || 'text';
+
+      if (el.type === 'radio') {
+        if (el.checked) values[field] = type === 'number' ? parseFloat(el.value) : el.value;
+      } else if (el.type === 'checkbox') {
+        values[field] = el.checked;
+      } else if (type === 'euro' || type === 'number') {
+        values[field] = parseGermanNumber(el.value);
+      } else if (type === 'percent') {
+        values[field] = parseGermanNumber(el.value) / 100;
+      } else {
+        values[field] = el.value;
+      }
+    });
+    return values;
+  }
+
+  /**
+   * Bind onChange/onInput to all form fields and trigger a callback.
+   * Uses Debounce to prevent Main Thread blocking on complex calculations.
+   */
+  function bindCalculation(formId, callback) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let debounceTimer;
+
+    const handler = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const values = collectFormValues(formId);
+        try {
+          callback(values);
+        } catch (e) {
+          console.error('Calculation error:', e);
+        }
+      }, 250); // 250ms debounce
+    };
+
+    form.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    // Initial calculation (sync)
+    const initialValues = collectFormValues(formId);
+    try {
+      callback(initialValues);
+    } catch (e) {
+      console.error('Initial calculation error:', e);
+    }
+  }
+
+  // ── Smooth Number Animation ──
+  function animateValue(elementId, newValue, duration = 300) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.textContent = Steuer2026.formatEuro(newValue);
+  }
+
+  // ── Init All ──
+  function init() {
+    initNav();
+    initFAQ();
+    initEuroInputs();
+  }
+
+  // Auto-init on DOMContentLoaded
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', init);
+  }
+
+  return {
+    init,
+    initNav,
+    initFAQ,
+    parseGermanNumber,
+    drawDonut,
+    collectFormValues,
+    bindCalculation,
+    animateValue,
+    formatEuro: (n) => Steuer2026.formatEuro(n),
+  };
+})();
+
+if (typeof window !== 'undefined') window.RechnerUI = RechnerUI;
+
+</script>
+
+<main id="main-content">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1>Pendlerpauschale-Rechner 2026</h1>
+      <p>Berechnen Sie Ihre Entfernungspauschale für den Arbeitsweg und ermitteln Sie, wie viel Steuern Sie tatsächlich sparen. Mit erhöhter Fernpendlerpauschale von 0,38 € ab dem 21. Kilometer.</p>
+    </div>
+  </section>
+
+  <!-- Calculator -->
+  <div class="container">
+    <div class="calc-layout" id="calc-form">
+
+      <!-- Form -->
+      <div class="calc-form-wrap">
+
+        <div class="form-section">
+          <h2 class="form-section__title">
+            <span class="form-section__icon">🚗</span> Arbeitsweg
+          </h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="entfernung">
+                Einfache Entfernung
+                <span class="form-label__help" title="Kürzeste Straßenverbindung zwischen Wohnung und erster Tätigkeitsstätte — nur der einfache Weg (eine Richtung), nicht Hin- und Rückfahrt.">?</span>
+              </label>
+              <div class="input-wrapper">
+                <input class="form-input" type="text" id="entfernung"
+                       data-field="entfernung" data-type="number" value="30" inputmode="decimal">
+                <span class="input-suffix">km</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="arbeitstage">
+                Arbeitstage pro Jahr
+                <span class="form-label__help" title="Typisch: 220–230 bei 5-Tage-Woche abzüglich Urlaub, Feiertagen und Krankheit. Das Finanzamt akzeptiert maximal 230 Tage bei einer 5-Tage-Woche.">?</span>
+              </label>
+              <div class="input-wrapper">
+                <input class="form-input" type="text" id="arbeitstage"
+                       data-field="arbeitstage" data-type="number" value="230" inputmode="numeric">
+                <span class="input-suffix">Tage</span>
+              </div>
+            </div>
+            <div class="form-group form-group--full">
+              <label class="form-label">Verkehrsmittel</label>
+              <div class="radio-group" data-field="verkehrsmittel">
+                <label><input type="radio" name="verkehrsmittel" value="auto" checked> Auto</label>
+                <label><input type="radio" name="verkehrsmittel" value="oepnv"> ÖPNV</label>
+                <label><input type="radio" name="verkehrsmittel" value="fahrrad"> Fahrrad</label>
+                <label><input type="radio" name="verkehrsmittel" value="motorrad"> Motorrad</label>
+              </div>
+            </div>
+            <div class="form-group form-group--full" id="oepnv-group" style="display:none;">
+              <label class="form-label" for="ticketkosten">
+                ÖPNV-Jahresticket
+                <span class="form-label__help" title="Jährliche Kosten für Ihr ÖPNV-Ticket (z.B. Deutschlandticket: 588 €/Jahr). Wird mit der Pendlerpauschale verglichen — das Finanzamt berücksichtigt den höheren Betrag.">?</span>
+              </label>
+              <div class="input-wrapper">
+                <input class="form-input form-input--euro" type="text" id="ticketkosten"
+                       data-field="ticketkosten" data-type="euro" value="588" inputmode="decimal">
+                <span class="input-suffix">€</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2 class="form-section__title">
+            <span class="form-section__icon">📋</span> Steuerliche Angaben
+          </h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="brutto">
+                Bruttogehalt monatlich
+                <span class="form-label__help" title="Ihr monatliches Bruttoeinkommen — wird benötigt, um die tatsächliche Steuerersparnis zu berechnen.">?</span>
+              </label>
+              <div class="input-wrapper">
+                <input class="form-input form-input--euro" type="text" id="brutto"
+                       data-field="brutto" data-type="euro" value="3.500" inputmode="decimal">
+                <span class="input-suffix">€</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="steuerklasse">Steuerklasse</label>
+              <select class="form-select" id="steuerklasse" data-field="steuerklasse">
+                <option value="1" selected>I</option>
+                <option value="2">II</option>
+                <option value="3">III</option>
+                <option value="4">IV</option>
+                <option value="5">V</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bundesland">Bundesland</label>
+              <select class="form-select" id="bundesland" data-field="bundesland">
+                <option value="baden-wuerttemberg">Baden-Württemberg</option>
+                <option value="bayern">Bayern</option>
+                <option value="berlin">Berlin</option>
+                <option value="brandenburg">Brandenburg</option>
+                <option value="bremen">Bremen</option>
+                <option value="hamburg">Hamburg</option>
+                <option value="hessen">Hessen</option>
+                <option value="mecklenburg-vorpommern">Mecklenburg-Vorpommern</option>
+                <option value="niedersachsen">Niedersachsen</option>
+                <option value="nordrhein-westfalen" selected>Nordrhein-Westfalen</option>
+                <option value="rheinland-pfalz">Rheinland-Pfalz</option>
+                <option value="saarland">Saarland</option>
+                <option value="sachsen">Sachsen</option>
+                <option value="sachsen-anhalt">Sachsen-Anhalt</option>
+                <option value="schleswig-holstein">Schleswig-Holstein</option>
+                <option value="thueringen">Thüringen</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="kirchensteuer">Kirchensteuer</label>
+              <select class="form-select" id="kirchensteuer" data-field="kirchensteuer">
+                <option value="ja">Ja</option>
+                <option value="nein" selected>Nein</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Results -->
+      <div class="calc-results-wrap">
+
+        <div class="results-panel">
+          <div class="results-panel__header">
+            <span>Ihre Pendlerpauschale</span>
+          </div>
+          <div class="results-panel__body">
+
+            <div class="result-netto">
+              <span class="result-netto__label">Jährliche Pendlerpauschale</span>
+              <span class="result-netto__value" id="res-pauschale">0,00 €</span>
+              <span class="result-netto__period" id="res-pro-tag">0,00 € pro Arbeitstag</span>
+            </div>
+
+            <div class="result-rows">
+              <div class="result-row result-row--header">
+                <span class="result-row__label">Berechnung der Pauschale</span>
+                <span class="result-row__value">Jahr</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label" id="res-label-bis20">Erste 20 km × 0,30 €</span>
+                <span class="result-row__value" id="res-bis20">0,00 €</span>
+              </div>
+              <div class="result-row" id="row-ab21" style="display:none;">
+                <span class="result-row__label" id="res-label-ab21">Ab 21. km × 0,38 €</span>
+                <span class="result-row__value" id="res-ab21">0,00 €</span>
+              </div>
+              <div class="result-row result-row--total">
+                <span class="result-row__label">Pendlerpauschale gesamt</span>
+                <span class="result-row__value" id="res-gesamt">0,00 €</span>
+              </div>
+            </div>
+
+            <div class="result-rows" style="margin-top:1rem;">
+              <div class="result-row result-row--header">
+                <span class="result-row__label">Steuerersparnis</span>
+                <span class="result-row__value"></span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Arbeitnehmer-Pauschbetrag</span>
+                <span class="result-row__value">1.230,00 €</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">
+                  Zusätzlicher Freibetrag
+                  <span class="form-label__help" title="Nur der Teil der Pendlerpauschale, der den Arbeitnehmer-Pauschbetrag von 1.230 € übersteigt, bringt einen steuerlichen Vorteil.">?</span>
+                </span>
+                <span class="result-row__value" id="res-ueberschuss">0,00 €</span>
+              </div>
+              <div class="result-row result-row--total">
+                <span class="result-row__label">Steuerersparnis jährlich</span>
+                <span class="result-row__value" id="res-ersparnis-jahr">0,00 €</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Steuerersparnis monatlich</span>
+                <span class="result-row__value" id="res-ersparnis-monat">0,00 €</span>
+              </div>
+            </div>
+
+            <div class="result-rows" id="oepnv-vergleich" style="margin-top:1rem; display:none;">
+              <div class="result-row result-row--header">
+                <span class="result-row__label">ÖPNV-Vergleich</span>
+                <span class="result-row__value"></span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">ÖPNV-Jahresticket</span>
+                <span class="result-row__value" id="res-ticket">0,00 €</span>
+              </div>
+              <div class="result-row">
+                <span class="result-row__label">Pendlerpauschale</span>
+                <span class="result-row__value" id="res-vergleich-pauschale">0,00 €</span>
+              </div>
+              <div class="result-row result-row--total">
+                <span class="result-row__label" id="res-vergleich-label">Ergebnis</span>
+                <span class="result-row__value" id="res-vergleich-wert">0,00 €</span>
+              </div>
+            </div>
+
+            <div id="donut-chart" style="margin-top:1.5rem;"></div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SEO Content -->
+    <section class="content-section">
+      <h2>Pendlerpauschale 2026: Entfernungspauschale berechnen und Steuern sparen</h2>
+
+      <p>Wer täglich zur Arbeit pendelt, kann die Fahrtkosten über die Entfernungspauschale steuerlich geltend machen. Die sogenannte Pendlerpauschale ist für Millionen von Arbeitnehmerinnen und Arbeitnehmern in Deutschland einer der wichtigsten Steuerabzüge überhaupt. Unser Rechner zeigt Ihnen auf einen Blick, wie hoch Ihre Pendlerpauschale ausfällt und wie viel Steuern Sie dadurch tatsächlich sparen.</p>
+
+      <h3>Aktuelle Sätze der Entfernungspauschale 2026</h3>
+
+      <p>Für das Steuerjahr 2026 gelten zwei unterschiedliche Kilometersätze. Für die ersten 20 Kilometer der einfachen Entfernung zwischen Wohnung und erster Tätigkeitsstätte beträgt die Pauschale 0,30 Euro pro Kilometer und Arbeitstag. Ab dem einundzwanzigsten Kilometer greift die erhöhte Fernpendlerpauschale von 0,38 Euro pro Kilometer. Diese Erhöhung wurde eingeführt, um Pendler mit langen Arbeitswegen gezielt zu entlasten — sie gilt befristet bis einschließlich 2026. Maßgeblich ist stets die kürzeste Straßenverbindung, und zwar nur die einfache Strecke, nicht Hin- und Rückweg. Eine längere Strecke darf nur angesetzt werden, wenn sie verkehrsgünstiger ist und regelmäßig genutzt wird.</p>
+
+      <h3>Arbeitnehmer-Pauschbetrag und tatsächlicher Steuervorteil</h3>
+
+      <p>Ein häufiges Missverständnis betrifft das Zusammenspiel von Pendlerpauschale und Arbeitnehmer-Pauschbetrag. Jedem Arbeitnehmer steht automatisch ein Werbungskosten-Pauschbetrag von 1.230 Euro pro Jahr zu, den der Arbeitgeber bereits bei der monatlichen Lohnabrechnung berücksichtigt. Die Pendlerpauschale bringt nur dann einen zusätzlichen Steuervorteil, wenn sie diesen Pauschbetrag übersteigt. Bei einer einfachen Entfernung von 20 Kilometern und 230 Arbeitstagen ergibt sich eine Pauschale von 1.380 Euro — der steuerliche Mehrwert beträgt dann nur 150 Euro über dem Pauschbetrag. Unser Rechner zeigt Ihnen diesen entscheidenden Überschuss und die daraus resultierende tatsächliche Steuerersparnis.</p>
+
+      <h3>Mobilitätsprämie für Geringverdiener</h3>
+
+      <p>Arbeitnehmer, deren zu versteuerndes Einkommen unter dem Grundfreibetrag von 12.348 Euro liegt, profitieren nicht von der Pendlerpauschale als Steuerabzug, da sie ohnehin keine Einkommensteuer zahlen. Für diese Gruppe gibt es seit 2021 die Mobilitätsprämie. Sie beträgt 14 Prozent der erhöhten Fernpendlerpauschale ab dem einundzwanzigsten Kilometer und wird als direkte Zahlung ausgezahlt. Die Mobilitätsprämie muss in der Einkommensteuererklärung beantragt werden und stellt sicher, dass auch Geringverdiener mit langen Arbeitswegen eine finanzielle Entlastung erhalten.</p>
+
+      <h3>Tatsächliche Kosten statt Pauschale ansetzen</h3>
+
+      <p>In bestimmten Fällen kann es günstiger sein, die tatsächlichen Fahrtkosten anstelle der Entfernungspauschale anzusetzen. Dies ist allerdings nur bei Nutzung öffentlicher Verkehrsmittel möglich. Wenn die Kosten für Jahrestickets den Betrag der Pendlerpauschale übersteigen, können stattdessen die tatsächlichen ÖPNV-Kosten als Werbungskosten geltend gemacht werden. Bei PKW-Nutzung ist dies nicht möglich — hier gilt ausschließlich die Kilometerpauschale, unabhängig von den tatsächlichen Kosten für Kraftstoff, Versicherung oder Abschreibung.</p>
+
+      <h3>Jobticket und Deutschlandticket: Steuerfreier Zuschuss</h3>
+
+      <p>Arbeitgeber können ihren Beschäftigten seit 2019 ein Jobticket für den öffentlichen Nahverkehr steuerfrei gewähren. Dies gilt auch für das Deutschlandticket (49-Euro-Ticket). Der steuerfreie Zuschuss wird allerdings auf die Entfernungspauschale angerechnet, sodass die in der Steuererklärung abzugsfähige Pendlerpauschale um den Zuschussbetrag gemindert wird. Dennoch profitieren Arbeitnehmer doppelt: Sie erhalten ein vergünstigtes oder kostenloses Ticket und können den verbleibenden Teil der Pendlerpauschale weiterhin steuerlich geltend machen. Alternativ kann der Arbeitgeber das Jobticket pauschal mit 25 Prozent versteuern — in diesem Fall erfolgt keine Anrechnung auf die Pendlerpauschale.</p>
+
+      <h3>Homeoffice und Pendlerpauschale</h3>
+
+      <p>An Tagen, an denen im Homeoffice gearbeitet wird, kann keine Pendlerpauschale angesetzt werden. Stattdessen gilt die Homeoffice-Pauschale von 6 Euro pro Tag, maximal 1.260 Euro pro Jahr (210 Tage). Wer teilweise im Büro und teilweise im Homeoffice arbeitet, kann für jeden Bürotag die Pendlerpauschale und für jeden Homeoffice-Tag die Homeoffice-Pauschale geltend machen. Beide Pauschalen zusammen werden als Werbungskosten angerechnet. Pendler, die regelmäßig im Homeoffice arbeiten, sollten die Anzahl der tatsächlichen Arbeitstage vor Ort sorgfältig dokumentieren, da das Finanzamt Nachweise verlangen kann.</p>
+
+      <!-- FAQ Section -->
+      <div class="faq-list">
+        <h2>Häufig gestellte Fragen zur Pendlerpauschale</h2>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            Wie viele Arbeitstage kann ich für die Pendlerpauschale ansetzen?
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer__inner">
+              <p>Das Finanzamt akzeptiert in der Regel maximal 230 Arbeitstage bei einer 5-Tage-Woche und 280 Tage bei einer 6-Tage-Woche. Von der Gesamtzahl der Arbeitstage müssen Urlaubstage, Feiertage, Krankheitstage und Homeoffice-Tage abgezogen werden. Es ist empfehlenswert, ein Fahrtenbuch oder einen Kalender zu führen, um die tatsächlichen Fahrten nachweisen zu können.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            Gilt die Pendlerpauschale auch für Fahrradfahrer?
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer__inner">
+              <p>Ja, die Entfernungspauschale ist verkehrsmittelunabhängig. Egal ob Sie mit dem Auto, dem Fahrrad, dem E-Bike, zu Fuß oder mit öffentlichen Verkehrsmitteln zur Arbeit kommen — der Kilometersatz von 0,30 € (bzw. 0,38 € ab dem 21. km) gilt immer. Allerdings werden nur volle Kilometer der einfachen Entfernung berücksichtigt.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            Kann ich Pendlerpauschale und Homeoffice-Pauschale kombinieren?
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer__inner">
+              <p>Ja, aber nicht für denselben Tag. An Bürotagen setzen Sie die Pendlerpauschale an, an Homeoffice-Tagen die Homeoffice-Pauschale (6 €/Tag, max. 1.260 €/Jahr). Beide werden gemeinsam als Werbungskosten berücksichtigt. Es ist wichtig, die Tage sorgfältig zu dokumentieren, da für jeden Tag nur eine Pauschale gilt.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            Was ist die erhöhte Fernpendlerpauschale?
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer__inner">
+              <p>Seit 2022 gilt ab dem 21. Entfernungskilometer eine erhöhte Pauschale von 0,38 € statt der regulären 0,30 €. Diese Regelung ist befristet bis einschließlich 2026 und soll Fernpendler mit besonders langen Arbeitswegen gezielt entlasten. Für die ersten 20 Kilometer gilt weiterhin der Satz von 0,30 € pro Kilometer.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            Lohnt sich ein Lohnsteuer-Ermäßigungsantrag für Pendler?
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer__inner">
+              <p>Wenn Ihre Werbungskosten (inklusive Pendlerpauschale) den Pauschbetrag von 1.230 € deutlich übersteigen, können Sie beim Finanzamt einen Lohnsteuer-Ermäßigungsantrag stellen. Dadurch wird ein Freibetrag in Ihren ELStAM eingetragen und Sie zahlen monatlich weniger Lohnsteuer, statt auf die jährliche Erstattung zu warten. Der Antrag muss bis zum 30. November des laufenden Jahres gestellt werden.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Pendlerpauschale-Rechner 2026",
+        "description": "Berechnen Sie Ihre Entfernungspauschale 2026 und ermitteln Sie die tatsächliche Steuerersparnis — inklusive erhöhter Fernpendlerpauschale ab dem 21. Kilometer.",
+        "url": "https://rechner-online.info/pendlerpauschale-rechner",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "All",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Wie viele Arbeitstage kann ich für die Pendlerpauschale ansetzen?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Das Finanzamt akzeptiert maximal 230 Arbeitstage bei einer 5-Tage-Woche und 280 bei einer 6-Tage-Woche. Urlaub, Feiertage, Krankheit und Homeoffice-Tage müssen abgezogen werden."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Gilt die Pendlerpauschale auch für Fahrradfahrer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ja, die Entfernungspauschale ist verkehrsmittelunabhängig. Der Satz von 0,30 € (bzw. 0,38 € ab dem 21. km) gilt für alle Verkehrsmittel, auch Fahrrad und zu Fuß."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Kann ich Pendlerpauschale und Homeoffice-Pauschale kombinieren?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ja, aber nicht am selben Tag. Bürotage nutzen die Pendlerpauschale, Homeoffice-Tage die Homeoffice-Pauschale von 6 €/Tag (max. 1.260 €/Jahr). Beide zählen als Werbungskosten."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Was ist die erhöhte Fernpendlerpauschale?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ab dem 21. Entfernungskilometer gilt eine erhöhte Pauschale von 0,38 € statt 0,30 €. Diese Regelung ist befristet bis einschließlich 2026."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Lohnt sich ein Lohnsteuer-Ermäßigungsantrag für Pendler?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Wenn Ihre Werbungskosten den Pauschbetrag von 1.230 € deutlich übersteigen, können Sie einen Freibetrag eintragen lassen und monatlich weniger Lohnsteuer zahlen. Der Antrag muss bis zum 30. November gestellt werden."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Inline Script -->
+  <script>
+  (function() {
+    'use strict';
+
+    function round2(n) { return Math.round(n * 100) / 100; }
+
+    var SATZ_BIS_20 = 0.30;
+    var SATZ_AB_21 = 0.38;
+    var PAUSCHBETRAG = 1230;
+
+    // Toggle ÖPNV ticket field
+    var oepnvGroup = document.getElementById('oepnv-group');
+    document.querySelectorAll('input[name="verkehrsmittel"]').forEach(function(radio) {
+      radio.addEventListener('change', function() {
+        oepnvGroup.style.display = this.value === 'oepnv' ? '' : 'none';
+      });
+    });
+
+    function berechnePendlerpauschale(values) {
+      var entfernung = Math.floor(RechnerUI.parseGermanNumber(values.entfernung) || 30);
+      var arbeitstage = parseInt(RechnerUI.parseGermanNumber(values.arbeitstage), 10) || 230;
+      var verkehrsmittel = values.verkehrsmittel || 'auto';
+      var ticketkosten = RechnerUI.parseGermanNumber(values.ticketkosten) || 0;
+      var bruttoMonat = RechnerUI.parseGermanNumber(values.brutto) || 3500;
+      var steuerklasse = parseInt(values.steuerklasse, 10);
+      var bundesland = values.bundesland;
+      var kirchensteuer = values.kirchensteuer === 'ja';
+      var bruttoJahr = round2(bruttoMonat * 12);
+
+      // --- Pendlerpauschale berechnen ---
+      var kmBis20 = Math.min(entfernung, 20);
+      var kmAb21 = Math.max(entfernung - 20, 0);
+
+      var betragBis20 = round2(kmBis20 * arbeitstage * SATZ_BIS_20);
+      var betragAb21 = round2(kmAb21 * arbeitstage * SATZ_AB_21);
+      var pauschaleGesamt = round2(betragBis20 + betragAb21);
+
+      // Bei ÖPNV: höherer Betrag zählt (tatsächliche Kosten vs. Pauschale)
+      var werbungskosten = pauschaleGesamt;
+      if (verkehrsmittel === 'oepnv' && ticketkosten > pauschaleGesamt) {
+        werbungskosten = ticketkosten;
+      }
+
+      // Überschuss über Pauschbetrag
+      var ueberschuss = round2(Math.max(werbungskosten - PAUSCHBETRAG, 0));
+
+      // --- Steuerersparnis berechnen ---
+      // Steuer OHNE zusätzlichen Freibetrag
+      var steuerOhne = Steuer2026.lohnsteuer({
+        bruttoJahr: bruttoJahr,
+        steuerklasse: steuerklasse,
+        kirchensteuer: kirchensteuer,
+        bundesland: bundesland,
+        kinderfreibetrag: 0,
+        steuerfreibetrag: 0,
+        geldwerterVorteil: 0
+      });
+
+      // Steuer MIT Freibetrag (nur der Überschuss bringt Ersparnis)
+      var steuerMit = Steuer2026.lohnsteuer({
+        bruttoJahr: bruttoJahr,
+        steuerklasse: steuerklasse,
+        kirchensteuer: kirchensteuer,
+        bundesland: bundesland,
+        kinderfreibetrag: 0,
+        steuerfreibetrag: ueberschuss,
+        geldwerterVorteil: 0
+      });
+
+      var ersparnisJahr = round2(steuerOhne.steuerGesamt - steuerMit.steuerGesamt);
+      if (ersparnisJahr < 0) ersparnisJahr = 0;
+      var ersparnisMonat = round2(ersparnisJahr / 12);
+
+      // Tageskosten (informativ)
+      var proTag = arbeitstage > 0 ? round2(pauschaleGesamt / arbeitstage) : 0;
+
+      // --- DOM Update ---
+      document.getElementById('res-pauschale').textContent = Steuer2026.formatEuro(pauschaleGesamt);
+      document.getElementById('res-pro-tag').textContent = Steuer2026.formatEuro(proTag) + ' pro Arbeitstag';
+
+      // Desglose bis 20 km
+      document.getElementById('res-label-bis20').textContent =
+        (kmBis20 < 20 ? kmBis20 : 'Erste 20') + ' km × ' + arbeitstage + ' Tage × 0,30 €';
+      document.getElementById('res-bis20').textContent = Steuer2026.formatEuro(betragBis20);
+
+      // Ab 21 km (mostrar solo si aplica)
+      var rowAb21 = document.getElementById('row-ab21');
+      if (kmAb21 > 0) {
+        rowAb21.style.display = '';
+        document.getElementById('res-label-ab21').textContent =
+          kmAb21 + ' km × ' + arbeitstage + ' Tage × 0,38 €';
+        document.getElementById('res-ab21').textContent = Steuer2026.formatEuro(betragAb21);
+      } else {
+        rowAb21.style.display = 'none';
+      }
+
+      document.getElementById('res-gesamt').textContent = Steuer2026.formatEuro(pauschaleGesamt);
+      document.getElementById('res-ueberschuss').textContent = Steuer2026.formatEuro(ueberschuss);
+      document.getElementById('res-ersparnis-jahr').textContent = Steuer2026.formatEuro(ersparnisJahr);
+      document.getElementById('res-ersparnis-monat').textContent = Steuer2026.formatEuro(ersparnisMonat);
+
+      // ÖPNV-Vergleich
+      var oepnvVergleich = document.getElementById('oepnv-vergleich');
+      if (verkehrsmittel === 'oepnv') {
+        oepnvVergleich.style.display = '';
+        document.getElementById('res-ticket').textContent = Steuer2026.formatEuro(ticketkosten);
+        document.getElementById('res-vergleich-pauschale').textContent = Steuer2026.formatEuro(pauschaleGesamt);
+        if (ticketkosten > pauschaleGesamt) {
+          document.getElementById('res-vergleich-label').textContent = 'Ticketkosten höher — als Werbungskosten absetzbar';
+          document.getElementById('res-vergleich-wert').textContent = Steuer2026.formatEuro(ticketkosten);
+        } else {
+          document.getElementById('res-vergleich-label').textContent = 'Pauschale günstiger — wird angesetzt';
+          document.getElementById('res-vergleich-wert').textContent = Steuer2026.formatEuro(pauschaleGesamt);
+        }
+      } else {
+        oepnvVergleich.style.display = 'none';
+      }
+
+      // Donut chart
+      var segments = [
+        { label: 'Erste 20 km', value: betragBis20, color: '#1a3a5c' }
+      ];
+      if (kmAb21 > 0) {
+        segments.push({ label: 'Ab 21. km (erhöht)', value: betragAb21, color: '#e8870e' });
+      }
+      RechnerUI.drawDonut('donut-chart', segments,
+        Steuer2026.formatEuro(pauschaleGesamt), 'Pendlerpauschale / Jahr');
+    }
+
+    RechnerUI.bindCalculation('calc-form', berechnePendlerpauschale);
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-question').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var expanded = this.getAttribute('aria-expanded') === 'true';
+        this.setAttribute('aria-expanded', String(!expanded));
+      });
+    });
+  })();
+  </script>
+
+</main>
+
+
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" class="site-logo" style="margin-bottom:var(--space-4)">
+          <span class="site-logo__icon">R</span>
+          <span>Rechner-Online</span>
+        </a>
+        <p>Kostenlose Online-Rechner für Gehalt, Steuern, Rente und Sozialversicherung in Deutschland. Alle Berechnungen basieren auf den aktuellen gesetzlichen Vorgaben für das Jahr 2026.</p>
+      </div>
+      <div>
+        <h4>Gehaltsrechner</h4>
+        <div class="site-footer__links">
+          <a href="/brutto-netto-rechner">Brutto-Netto-Rechner</a>
+          <a href="/gehaltsrechner-arbeitgeber">Arbeitgeberrechner</a>
+          <a href="/geldwerter-vorteil">Firmenwagenrechner</a>
+          <a href="/teilzeitrechner">Teilzeitrechner</a>
+          <a href="/kurzarbeitergeld">Kurzarbeitergeld</a>
+          <a href="/pendlerpauschale">Pendlerpauschale</a>
+          <a href="/elterngeldrechner">Elterngeldrechner</a>
+        </div>
+      </div>
+      <div>
+        <h4>Rente &amp; Soziales</h4>
+        <div class="site-footer__links">
+          <a href="/rentenrechner">Rentenrechner</a>
+          <a href="/rentenpunkte">Rentenpunkte</a>
+          <a href="/riester-rente">Riester-Rente</a>
+          <a href="/witwenrente">Witwenrente</a>
+          <a href="/arbeitslosengeld-rechner">ALG I Rechner</a>
+          <a href="/buergergeld-rechner">Bürgergeld</a>
+        </div>
+      </div>
+      <div>
+        <h4>Studium &amp; mehr</h4>
+        <div class="site-footer__links">
+          <a href="/bafoeg-rechner">BAföG-Rechner</a>
+          <a href="/bafoeg-rueckzahlung">BAföG-Rückzahlung</a>
+          <a href="/grundsicherung">Grundsicherung</a>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>&copy; 2026 Rechner-Online.info &mdash; Alle Angaben ohne Gewähr</span>
+      <div class="site-footer__legal">
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

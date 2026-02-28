@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirchensteuer 2026: Prozentsatz, Berechnung & Kirchenaustritt | Rechner-Online.info</title>
+  <meta name="description" content="Wie wird die Kirchensteuer 2026 berechnet (8 % oder 9 %)? Alle Infos zu den Kosten eines Kirchenaustritts, Besonderem Kirchgeld und der Abgeltungsteuer.">
+  <link rel="canonical" href="https://bruttonetto-sigma.vercel.app/wiki/kirchensteuer">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Kirchensteuer 2026: Prozentsatz, Berechnung & Kirchenaustritt | Rechner-Online.info">
+  <meta property="og:description" content="Wie wird die Kirchensteuer 2026 berechnet (8 % oder 9 %)? Alle Infos zu den Kosten eines Kirchenaustritts, Besonderem Kirchgeld und der Abgeltungsteuer.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+<link rel="stylesheet" href="/css/bundle.css">
+
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<header class="site-header" role="banner">
+  <div class="container">
+    <div class="site-header__inner">
+      <a href="/" class="site-logo" aria-label="Rechner-Online.info Startseite">
+        <span class="site-logo__icon">R</span>
+        <span>Rechner-Online<span class="site-logo__year">2026</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <nav class="main-nav" role="navigation" aria-label="Hauptnavigation">
+        <a href="/" class="main-nav__link ">Startseite</a>
+        <a href="/brutto-netto-rechner" class="main-nav__link ">Gehaltsrechner</a>
+        <a href="/geldwerter-vorteil" class="main-nav__link ">Firmenwagen</a>
+        <a href="/teilzeitrechner" class="main-nav__link ">Teilzeit</a>
+        <a href="/arbeitslosengeld-rechner" class="main-nav__link ">ALG I</a>
+        <a href="/rentenrechner" class="main-nav__link ">Rente</a>
+        <a href="/blog" class="main-nav__link ">Blog</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   UI UTILITIES — Shared UI helpers for all calculator pages
+   ══════════════════════════════════════════════════════════ */
+
+const RechnerUI = (() => {
+  'use strict';
+
+  // ── Helpers ──
+  const escapeHTML = (str) => String(str).replace(/[&<>'"]/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  }[char] || char));
+
+  // ── Mobile Navigation ──
+  function initNav() {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.querySelector('.main-nav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', nav.classList.contains('open'));
+      });
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+          nav.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  }
+
+  // ── FAQ Accordion ──
+  function initFAQ() {
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const answer = item.querySelector('.faq-answer');
+        const isOpen = item.classList.contains('open');
+
+        // Close all others
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          if (openItem !== item) {
+            openItem.classList.remove('open');
+            openItem.querySelector('.faq-answer').style.maxHeight = '0';
+          }
+        });
+
+        if (isOpen) {
+          item.classList.remove('open');
+          answer.style.maxHeight = '0';
+        } else {
+          item.classList.add('open');
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+      });
+    });
+  }
+
+  // ── Number Input Formatting ──
+  function initEuroInputs() {
+    document.querySelectorAll('.form-input[data-type="euro"]').forEach(input => {
+      input.addEventListener('blur', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val) && val > 0) {
+          input.value = val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      });
+      input.addEventListener('focus', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val)) {
+          input.value = val.toString().replace('.', ',');
+        }
+      });
+    });
+  }
+
+  /** Parse German number format (1.234,56 → 1234.56) */
+  function parseGermanNumber(str) {
+    if (typeof str === 'number') return str;
+    if (!str) return 0;
+
+    let s = str.toString().trim();
+
+    // If it has a comma, treat as German format.
+    if (s.includes(',')) {
+      return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    // If it has NO comma, check dots
+    const dotCount = (s.match(/\./g) || []).length;
+    if (dotCount > 1) {
+      // Multiple dots (e.g., 1.234.567) -> treat as thousand separators
+      return parseFloat(s.replace(/\./g, '')) || 0;
+    } else if (dotCount === 1) {
+      // Single dot. Is it a decimal or thousand separator?
+      const parts = s.split('.');
+      if (parts[1].length === 3) {
+        // "1.234" -> exactly 3 digits after dot, treat as thousand separator
+        return parseFloat(s.replace('.', '')) || 0;
+      }
+      // "1234.56" -> otherwise, treat as English decimal dot
+      return parseFloat(s) || 0;
+    }
+
+    // No dots, no commas
+    return parseFloat(s) || 0;
+  }
+
+  // ── Donut Chart ──
+  /**
+   * Draw a donut chart using SVG.
+   * @param {string} containerId - ID of the container element
+   * @param {Array} segments - [{label, value, color}]
+   * @param {string} centerText - Text to show in center
+   */
+  function drawDonut(containerId, segments, centerText, centerLabel) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const total = segments.reduce((sum, s) => sum + s.value, 0);
+    if (total <= 0) {
+      container.innerHTML = '<p style="text-align:center;color:var(--color-text-muted);padding:2rem;">Bitte Bruttoeinkommen eingeben</p>';
+      return;
+    }
+
+    const size = 200;
+    const cx = size / 2, cy = size / 2;
+    const outerR = 90, innerR = 60;
+    const gap = 0.02; // gap between segments in radians
+
+    let currentAngle = 0;
+    let paths = '';
+
+    segments.forEach(seg => {
+      if (seg.value <= 0) return;
+      const fraction = seg.value / total;
+      const startAngle = currentAngle + gap / 2;
+      const endAngle = currentAngle + fraction * Math.PI * 2 - gap / 2;
+
+      if (endAngle - startAngle < 0.01) {
+        currentAngle += fraction * Math.PI * 2;
+        return;
+      }
+
+      const x1o = cx + outerR * Math.cos(startAngle);
+      const y1o = cy + outerR * Math.sin(startAngle);
+      const x2o = cx + outerR * Math.cos(endAngle);
+      const y2o = cy + outerR * Math.sin(endAngle);
+      const x1i = cx + innerR * Math.cos(endAngle);
+      const y1i = cy + innerR * Math.sin(endAngle);
+      const x2i = cx + innerR * Math.cos(startAngle);
+      const y2i = cy + innerR * Math.sin(startAngle);
+
+      const largeArc = fraction > 0.5 ? 1 : 0;
+
+      const safeLabelTooltip = escapeHTML(`${seg.label}: ${Steuer2026.formatEuro(seg.value)}`);
+      paths += `<path d="M ${x1o} ${y1o} A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2o} ${y2o} L ${x1i} ${y1i} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x2i} ${y2i} Z" fill="${seg.color}" opacity="0.9"><title>${safeLabelTooltip}</title></path>`;
+
+      currentAngle += fraction * Math.PI * 2;
+    });
+
+    container.innerHTML = `
+      <div class="donut-chart">
+        <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Gehaltsaufteilung">
+          ${paths}
+        </svg>
+        <div class="donut-chart__center">
+          <div class="donut-chart__center-value">${escapeHTML(centerText)}</div>
+          <div class="donut-chart__center-label">${escapeHTML(centerLabel || '')}</div>
+        </div>
+      </div>
+    `;
+
+    // Legend
+    const legendHTML = segments.filter(s => s.value > 0).map(s =>
+      `<span class="chart-legend__item"><span class="chart-legend__dot" style="background:${s.color}"></span>${escapeHTML(s.label)}</span>`
+    ).join('');
+
+    // Insert legend after chart
+    const legendEl = container.parentElement.querySelector('.chart-legend');
+    if (legendEl) legendEl.innerHTML = legendHTML;
+  }
+
+  // ── Form Binding Helper ──
+  /**
+   * Collect all form values from a calculator form.
+   * Uses data-field attributes on inputs.
+   */
+  function collectFormValues(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return {};
+    const values = {};
+    form.querySelectorAll('[data-field]').forEach(el => {
+      const field = el.dataset.field;
+      const type = el.dataset.type || 'text';
+
+      if (el.type === 'radio') {
+        if (el.checked) values[field] = type === 'number' ? parseFloat(el.value) : el.value;
+      } else if (el.type === 'checkbox') {
+        values[field] = el.checked;
+      } else if (type === 'euro' || type === 'number') {
+        values[field] = parseGermanNumber(el.value);
+      } else if (type === 'percent') {
+        values[field] = parseGermanNumber(el.value) / 100;
+      } else {
+        values[field] = el.value;
+      }
+    });
+    return values;
+  }
+
+  /**
+   * Bind onChange/onInput to all form fields and trigger a callback.
+   * Uses Debounce to prevent Main Thread blocking on complex calculations.
+   */
+  function bindCalculation(formId, callback) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let debounceTimer;
+
+    const handler = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const values = collectFormValues(formId);
+        try {
+          callback(values);
+        } catch (e) {
+          console.error('Calculation error:', e);
+        }
+      }, 250); // 250ms debounce
+    };
+
+    form.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    // Initial calculation (sync)
+    const initialValues = collectFormValues(formId);
+    try {
+      callback(initialValues);
+    } catch (e) {
+      console.error('Initial calculation error:', e);
+    }
+  }
+
+  // ── Smooth Number Animation ──
+  function animateValue(elementId, newValue, duration = 300) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.textContent = Steuer2026.formatEuro(newValue);
+  }
+
+  // ── Init All ──
+  function init() {
+    initNav();
+    initFAQ();
+    initEuroInputs();
+  }
+
+  // Auto-init on DOMContentLoaded
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', init);
+  }
+
+  return {
+    init,
+    initNav,
+    initFAQ,
+    parseGermanNumber,
+    drawDonut,
+    collectFormValues,
+    bindCalculation,
+    animateValue,
+    formatEuro: (n) => Steuer2026.formatEuro(n),
+  };
+})();
+
+if (typeof window !== 'undefined') window.RechnerUI = RechnerUI;
+
+</script>
+<main id="main-content">
+    <article class="container article-content">
+        <header class="article-header">
+            <h1>Kirchensteuer 2026: Berechnung, Prozentsatz und Spartipps</h1>
+            <p class="article-intro">Millionen Arbeitnehmer sehen jeden Monat auf der Gehaltsabrechnung den Abzug der
+                Kirchensteuer. Doch wie genau berechnet sich dieser Beitrag eigentlich? Wir verraten Ihnen, ob Ihr
+                Bundesland 8 oder 9 Prozent fordert, wann bei Ehepartnern das umstrittene "Besondere Kirchgeld" droht
+                und wie ein Kirchenaustritt finanziell wirkt.</p>
+        </header>
+
+        <!-- QUICK-ANSWER BOX (para Featured Snippet) -->
+        <div class="info-box info-box--highlight">
+            <p><strong>Wie hoch ist die Kirchensteuer 2026 in Deutschland?</strong><br>
+                Der Kirchensteuer-Prozentsatz richtet sich nach Ihrem Wohnort. In <strong>Bayern und
+                    Baden-Württemberg</strong> beträgt die Kirchensteuer <strong>8 Prozent</strong>, in den restlichen
+                14 Bundesländern liegt sie bei <strong>9 Prozent</strong>. Wichtig: Diese Prozentzahl wird ausdrücklich
+                <strong>nicht</strong> vom gesamten Bruttogehalt berechnet, sondern wird als Aufschlag auf die ohnehin
+                anfallende Lohnsteuer (bzw. Einkommensteuer) ermittelt.</p>
+        </div>
+
+        <!-- INHALTSVERZEICHNIS (Table of Contents) -->
+        <nav class="toc" aria-label="Inhaltsverzeichnis">
+            <h2>Inhaltsverzeichnis</h2>
+            <ol>
+                <li><a href="#section-prozent">1. Die Höhe: 8 % im Süden, 9 % im Rest der Republik</a></li>
+                <li><a href="#section-berechnung">2. So erfolgt die Berechnung auf der Gehaltsabrechnung</a></li>
+                <li><a href="#tabelle-kosten">3. Tabelle: Kirchensteuerlast bei verschiedenen Gehältern</a></li>
+                <li><a href="#section-austritt">4. Der Kirchenaustritt: Ablauf, Kosten und ab wann er wirkt</a></li>
+                <li><a href="#section-kirchgeld">5. Falle bei Paaren: Das Besondere Kirchgeld</a></li>
+                <li><a href="#section-abgeltung">6. Kirchensteuer auf Kapitalerträge (Abgeltungsteuer)</a></li>
+            </ol>
+        </nav>
+
+        <!-- CONTENT SECTIONS -->
+
+        <section id="section-prozent">
+            <h2>Die Höhe: 8 % im Süden, 9 % im Rest der Republik</h2>
+            <p>In Deutschland beauftragen die großen Religionsgemeinschaften (die römisch-katholische Kirche, die
+                evangelischen Landeskirchen und einige andere) den weltlichen Staat damit, die
+                Kirchenmitglieder-Beiträge gebündelt über das Finanzamt einzuziehen. Der Staat leitet diese Gelder dann
+                abzüglich einer geringen Inkassogebühr an die Bistümer weiter.</p>
+            <p>Es existieren bundesweit exakt zwei unterschiedliche Hebesätze, abhängig von dem Bundesland, in dem Ihr
+                Erstwohnsitz (Meldeadresse) am Lohnsteuerabzugstag liegt:</p>
+            <ul>
+                <li><strong>8 Prozent:</strong> Baden-Württemberg und Bayern.</li>
+                <li><strong>9 Prozent:</strong> Berlin, Brandenburg, Bremen, Hamburg, Hessen, Mecklenburg-Vorpommern,
+                    Niedersachsen, Nordrhein-Westfalen, Rheinland-Pfalz, Saarland, Sachsen, Sachsen-Anhalt,
+                    Schleswig-Holstein, Thüringen.</li>
+            </ul>
+        </section>
+
+        <!-- INTERNAL LINK BOX -->
+        <div class="info-box info-box--cta">
+            <p><strong>Sofort berechnen:</strong> Wollen Sie exakt wissen, wie viel Netto Ihnen monatlich durch die
+                Kirche fehlt? Berechnen Sie im <a href="/brutto-netto-rechner">Brutto-Netto-Rechner</a> einfach Ihr
+                Gehalt einmal mit Konfession und einmal konfessionslos ("keine") im direkten Vergleich.</p>
+        </div>
+
+        <section id="section-berechnung">
+            <h2>So erfolgt die Berechnung auf der Gehaltsabrechnung</h2>
+            <p>Einer der häufigsten Irrtümer lautet: "Die Kirche nimmt mir 9 Prozent meines Bruttogehalts weg!" Das
+                falsch. Die Kirchensteuer bemisst sich immer als direkter Annex (Zuschlag) an der anfallenden
+                <strong>Lohnsteuer</strong>.</p>
+            <p>Wer aufgrund eines geringen Verdienstes (unterhalb des <a
+                    href="/wiki/grundfreibetrag">Grundfreibetrags</a>), durch Ausbildungsgehalt oder durch viele
+                steuerlich wirksame Kinderfreibeträge gar keine Lohnsteuer an den Staat zahlt, bezahlt automatisch auch
+                exakt 0,00 Euro Kirchensteuer – selbst wenn er glühender Kirchengänger ist. Erst wenn Lohnsteuer
+                anfällt, schlägt die Kirche virtuell ihre 8 % oder 9 % obendrauf.</p>
+            <p><strong>Besonderheit Kinderfreibetrag:</strong> Bei Arbeitnehmern mit Kindern wird die
+                Bemessungsgrundlage für die Kirchensteuer künstlich gesenkt. Es zählt hierfür die Lohnsteuer, die
+                anfallen würde, wenn der komplette steuerliche Kinderfreibetrag vom Einkommen abgezogen worden wäre.
+                Eltern zahlen also stark vergünstigte Kirchensteuern.</p>
+        </section>
+
+        <section id="tabelle-kosten">
+            <h2>Tabelle: Kirchensteuerlast bei verschiedenen Gehältern (Steuerklasse I)</h2>
+            <p>Die nachfolgende Veranschaulichung (Berechnung NRW 2026, 9 %, keine Kinder, Steuerklasse I) zeigt
+                deutlich, wie progressiv die Kirchensteuer mit steigendem Einkommen zuschlägt.</p>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Monatliches Bruttogehalt</th>
+                            <th>Monatliche Lohnsteuer (ca.)</th>
+                            <th>Kirchensteuer-Abzug Monatlich (9 %)</th>
+                            <th>Kirchenlast pro Jahr</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Minijob (538 €)</td>
+                            <td>0,00 €</td>
+                            <td><strong>0,00 €</strong></td>
+                            <td>0,00 €</td>
+                        </tr>
+                        <tr>
+                            <td>3.000 € Brutto</td>
+                            <td>ca. 340 €</td>
+                            <td><strong>ca. 30,60 €</strong></td>
+                            <td>ca. 367,00 €</td>
+                        </tr>
+                        <tr>
+                            <td>5.000 € Brutto</td>
+                            <td>ca. 850 €</td>
+                            <td><strong>ca. 76,50 €</strong></td>
+                            <td>ca. 918,00 €</td>
+                        </tr>
+                        <tr>
+                            <td>8.000 € Brutto</td>
+                            <td>ca. 1.950 €</td>
+                            <td><strong>ca. 175,50 €</strong></td>
+                            <td>ca. 2.106,00 €</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><em>Zusatz-Info: Wer in den Urlaubsbundesländern lebt, profitiert oft von der gesetzlichen
+                    "Kappungsgrenze". Überschreitet die Kirchensteuerhöhe einen gewissen Prozentwert (meist 2,75 % bis 4
+                    %) des gesamten zu versteuernden Bruttoeinkommens, friert das Finanzamt die Steuer per Kappung auf
+                    diesem Höchstwert ein, um extrem Reiche vor exorbitanten Abgaben zu schützen (Bayern bildet hier
+                    jedoch eine Ausnahme).</em></p>
+        </section>
+
+        <section id="section-austritt">
+            <h2>Der Kirchenaustritt: Ablauf, Kosten und ab wann er steuerlich wirkt</h2>
+            <p>Die Flucht aus der Kirchensteuer bedeutet in Deutschland einen kleinen bürokratischen Akt. Ein einfaches
+                Kündigungsschreiben an die Kirchengemeinde per Post ist absolut unwirksam.</p>
+
+            <h3>Wo und wie läuft das ab?</h3>
+            <p>Der Austritt aus der katholischen oder evangelischen Kirche ist eine staatliche Willenserklärung. Er muss
+                <strong>höchstpersönlich</strong> beim Rathaus (meist Standesamt oder Bürgerbüro) oder – je nach
+                Bundesland – beim örtlichen Amtsgericht, immer gegen Vorlage eines Ausweises unterschrieben werden. Wer
+                online austreten will, sucht meist vergeblich, da fast überall persönliches Erscheinen Pflicht ist
+                (Ausnahme: Notarielle kostenpflichtige Beglaubigung).</p>
+
+            <h3>Welche Kosten (Austrittsgebühr) fallen an?</h3>
+            <p>Die Verwaltung verlangt für den Austritt eine Bearbeitungsgebühr. Diese variiert teils drastisch: In
+                Baden-Württemberg und Bayern schwanken die Gebühren der Standesämter meist im moderaten Bereich zwischen
+                15 und 35 Euro, in Stuttgart lokal oft über 40 Euro. In NRW liegt die einheitliche Gerichtsgebühr beim
+                Amtsgericht meist bei exakt 30 Euro.</p>
+
+            <h3>Ab wann ist das Gehalt steuerfrei?</h3>
+            <p>Hier zählt das formelle Austrittsdatum, und zwar sehr radikal nach dem
+                <strong>Folgemonats-Prinzip</strong>. Wenn Sie am 25. März den Austritt beim Amtsgericht unterschreiben,
+                wird die Kirchensteuerpflicht zum Ablauf dieses Monats März beendet. Die Gehaltsabrechnung im April ist
+                somit die erste Lohnabrechnung, die komplett kirchensteuerfrei ist (oft teilt das Standesamt dem
+                Bundeszentralamt für Steuern ELStAM die Änderung der Konfessionsmerkmale vollautomatisch mit).</p>
+        </section>
+
+        <section id="section-kirchgeld">
+            <h2>Gefährliche Steuerfalle bei Paaren: Das Besondere Kirchgeld</h2>
+            <p>Einer der unbeliebtesten Paragrafen im deutschen Kirchensteuerrecht droht Inhabern sogenannter
+                "glaubensverschiedener Ehen". Fallbeispiel: Der hochverdienende Ehemann ist Atheist und aus der Kirche
+                ausgetreten. Seine Frau (Hausfrau ohne eigenes Einkommen) glaubt fest und bleibt in der evangelischen
+                Landeskirche in Bayern oder Württemberg.</p>
+            <p>Dadurch, dass die Frau kein eigenes Gehalt hat, würde die familiäre Kirchensteuer null Euro betragen. Die
+                Kirche sagt hier jedoch: Die Eheleute leben von einem gemeinsamen hohen Haushaltseinkommen, folglich
+                partizipiert das kirchenangehörige Mitglied (die Hausfrau) an dem Wohlstand. Daraufhin fordert das
+                Finanzamt auf Seiten der Kirche nun das <strong>"Besondere Kirchgeld"</strong>. Es wird aus dem
+                gemeinsamen, familiären zu versteuernden Einkommen berechnet (also aus dem Bruttogehalt des Atheisten!)
+                und kann je nach Gehaltshöhe durchaus mehrere tausend Euro betragens. Entkommen können Paare diesem
+                Konstrukt eigentlich nur, wenn endgültig beide Ehepartner aus der Glaubensgemeinschaft austreten.</p>
+        </section>
+
+        <section id="section-abgeltung">
+            <h2>Kirchensteuer auf Kapitalerträge (Abgeltungsteuer)</h2>
+            <p>Kirchenmitglieder zahlen nicht nur beim Gehalt, sondern auch wenn sie Gewinne an der Börse machen oder
+                Zinsen vom Festgeldkonto kassieren.</p>
+            <p>Die Banken sind verpflichtet, bei der Abfuhr der 25 % pauschalen Abgeltungsteuer für Aktienverkäufe auch
+                die 8 % oder 9 % Kirchensteuer vollautomatisch einzubehalten. Wer 1.000 Euro reinen Aktiengewinn (über
+                dem Sparerpauschbetrag) generiert, auf den entfallen beim 9-prozentigen Satz nicht genau 90 Euro
+                Kirchensteuer. Das Gesetz mildert die Abgeltungsteuer hier leicht ab: Zuerst wird die
+                Bemessungsgrundlage der Abgeltungsteuer etwas reduziert, sodass am Ende ca. 24,5 % Kapitalertragsteuer
+                und etwa 2,2 % finale Kirchensteuer vom eigentlichen Zinsgewinn abgezogen werden.</p>
+        </section>
+
+        <!-- FAQ SECTION — siempre 5 preguntas -->
+        <section id="faq">
+            <h2>Häufige Fragen (FAQ) zur Kirchensteuer</h2>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Kann ich die Kirchensteuer in der Steuererklärung
+                        absetzen?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Ja, zu 100 Prozent! Die an den Staat und die
+                            Glaubensgemeinschaften überwiesene Kirchensteuer kann und darf in der jährlichen
+                            Einkommensteuererklärung in voller Höhe als sogenannter "Sonderausgabeabbzug" unbegrenzt
+                            geltend gemacht werden. Dadurch mindern Sie Ihr zu versteuerndes Jahres-Einkommen drastisch,
+                            wodurch Sie über die Steuererstattung quasi oft fast ein Drittel der Kirchensteuer wieder
+                            indirekt vom Finanzamt "geschenkt" zurückbekommen.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Ich trete im November aus, zahle ich das ganze
+                        Jahr rückwirkend voll?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Nein, das Gesetz rechnet extrem kalendergenau (sogenanntes
+                            Zwölftelungs-Prinzip). Wer Mitte November aus der Institution rechtlich formwirksam
+                            austritt, ist für die 11 Monate von Januar bis inklusive November voll
+                            kirchensteuerpflichtig. Lediglich der eine einzelne Monat komplett im Dezember wird dann für
+                            die Endabrechnung auf der Steuererklärung kirchensteuerfrei gestellt.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Kostet das Verlassen der Kirche auch für Schüler
+                        oder Geringverdiener Geld?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Die Gerichts- oder Standesamtskosten sind leider für fast alle
+                            Antragsteller zunächst pauschal identisch. Viele deutsche Gerichte oder Ämter räumen
+                            mittlerweile jedoch auf schriftlichen formlosen Antrag Ausnahmeregelungen und
+                            Härtefall-Befreiungen ein. Befinden Sie sich noch in der Schule, in der reinen
+                            Berufsausbildung oder beziehen reines Bürgergeld, können die Gebühren für den Austritt nach
+                            Vorlage einer entsprechenden Bescheinigung auf wenige Euro reduziert oder im Idealfall
+                            komplett gestrichen und erlassen werden.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Muss ich auch auf eine geerbte Immobilie
+                        Kirchensteuer entrichten?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Glücklicherweise lautet die Antwort hier: Nein. Obwohl
+                            Erbschaften im klassischen Sinne oft einem gigantischen finanziellen Zugewinn gleichkommen,
+                            zählt dieser Vermögenstransfer rechtlich unter die Erbschaftsteuer. Es existiert in der
+                            deutschen Gesetzgebung keine Form der "Kirchen-Erbschaftsteuer" oder
+                            "Schenkungskirchensteuer". Kirchensteuern fallen immer nur und ausschließlich auf die
+                            laufenden einkommensteuerpflichtigen Gewinne, Zinsen und das reine Gehalt an.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Muss ich der Lohnbuchhaltung den Austritt
+                        wirklich nicht mehr selbst melden?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Korrekt. Das deutsche ELStAM-Verfahren (Elektronische
+                            LohnSteuerAbzugsMerkmale) arbeitet mittlerweile durchgängig exzellent vernetzt. Tritt man
+                            beim Standesamt offiziell aus, löst deren Datenbank am Monatsende ein unsichtbares Signal an
+                            den Datenserver der Finanzbehörden aus. In dem Moment, in dem das Lohnbüro Ihres
+                            Arbeitgebers Mitte des nächsten Monats die neuen Steuerdaten online abruft, steht Ihr
+                            Konfessionsmerkmal (bspw. "ev") auf "keine" (oder "--").</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </article>
+</main>
+
+<!-- Schema.org Article -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Kirchensteuer 2026: Berechnung, Prozentsatz und Spartipps",
+  "description": "Wie wird die Kirchensteuer 2026 berechnet (8 % oder 9 %)? Alle Infos zu den Kosten eines Kirchenaustritts, Besonderem Kirchgeld und der Abgeltungsteuer.",
+  "author": { "@type": "Organization", "name": "Rechner-Online.info" },
+  "datePublished": "2026-02-24",
+  "dateModified": "2026-02-24"
+}
+</script>
+
+<!-- Schema.org FAQPage -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Kann ich die Kirchensteuer in der Steuererklärung absetzen?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja, zu 100 Prozent! Die an den Staat und die Glaubensgemeinschaften überwiesene Kirchensteuer kann und darf in der jährlichen Einkommensteuererklärung in voller Höhe als sogenannter \"Sonderausgabeabbzug\" unbegrenzt geltend gemacht werden. Dadurch mindern Sie Ihr zu versteuerndes Jahres-Einkommen drastisch, wodurch Sie über die Steuererstattung quasi oft fast ein Drittel der Kirchensteuer wieder indirekt vom Finanzamt \"geschenkt\" zurückbekommen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ich trete im November aus, zahle ich das ganze Jahr rückwirkend voll?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nein, das Gesetz rechnet extrem kalendergenau (sogenanntes Zwölftelungs-Prinzip). Wer Mitte November aus der Institution rechtlich formwirksam austritt, ist für die 11 Monate von Januar bis inklusive November voll kirchensteuerpflichtig. Lediglich der eine einzelne Monat komplett im Dezember wird dann für die Endabrechnung auf der Steuererklärung kirchensteuerfrei gestellt."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kostet das Verlassen der Kirche auch für Schüler oder Geringverdiener Geld?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Die Gerichts- oder Standesamtskosten sind leider für fast alle Antragsteller zunächst pauschal identisch. Viele deutsche Gerichte oder Ämter räumen mittlerweile jedoch auf schriftlichen formlosen Antrag Ausnahmeregelungen und Härtefall-Befreiungen ein. Befinden Sie sich noch in der Schule, in der reinen Berufsausbildung oder beziehen reines Bürgergeld, können die Gebühren für den Austritt nach Vorlage einer entsprechenden Bescheinigung auf wenige Euro reduziert oder im Idealfall komplett gestrichen und erlassen werden."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Muss ich auch auf eine geerbte Immobilie Kirchensteuer entrichten?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Glücklicherweise lautet die Antwort hier: Nein. Obwohl Erbschaften im klassischen Sinne oft einem gigantischen finanziellen Zugewinn gleichkommen, zählt dieser Vermögenstransfer rechtlich unter die Erbschaftsteuer. Es existiert in der deutschen Gesetzgebung keine Form der \"Kirchen-Erbschaftsteuer\" oder \"Schenkungskirchensteuer\". Kirchensteuern fallen immer nur und ausschließlich auf die laufenden einkommensteuerpflichtigen Gewinne, Zinsen und das reine Gehalt an."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Muss ich der Lohnbuchhaltung den Austritt wirklich nicht mehr selbst melden?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Korrekt. Das deutsche ELStAM-Verfahren (Elektronische LohnSteuerAbzugsMerkmale) arbeitet mittlerweile durchgängig exzellent vernetzt. Tritt man beim Standesamt offiziell aus, löst deren Datenbank am Monatsende ein unsichtbares Signal an den Datenserver der Finanzbehörden aus. In dem Moment, in dem das Lohnbüro Ihres Arbeitgebers Mitte des nächsten Monats die neuen Steuerdaten online abruft, steht Ihr Konfessionsmerkmal (bspw. \"ev\") auf \"keine\" (oder \"--\")."
+      }
+    }
+  ]
+}
+</script>
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" class="site-logo" style="margin-bottom:var(--space-4)">
+          <span class="site-logo__icon">R</span>
+          <span>Rechner-Online</span>
+        </a>
+        <p>Kostenlose Online-Rechner für Gehalt, Steuern, Rente und Sozialversicherung in Deutschland. Alle Berechnungen basieren auf den aktuellen gesetzlichen Vorgaben für das Jahr 2026.</p>
+      </div>
+      <div>
+        <h4>Gehaltsrechner</h4>
+        <div class="site-footer__links">
+          <a href="/brutto-netto-rechner">Brutto-Netto-Rechner</a>
+          <a href="/gehaltsrechner-arbeitgeber">Arbeitgeberrechner</a>
+          <a href="/geldwerter-vorteil">Firmenwagenrechner</a>
+          <a href="/teilzeitrechner">Teilzeitrechner</a>
+          <a href="/kurzarbeitergeld">Kurzarbeitergeld</a>
+          <a href="/pendlerpauschale">Pendlerpauschale</a>
+          <a href="/elterngeldrechner">Elterngeldrechner</a>
+        </div>
+      </div>
+      <div>
+        <h4>Rente &amp; Soziales</h4>
+        <div class="site-footer__links">
+          <a href="/rentenrechner">Rentenrechner</a>
+          <a href="/rentenpunkte">Rentenpunkte</a>
+          <a href="/riester-rente">Riester-Rente</a>
+          <a href="/witwenrente">Witwenrente</a>
+          <a href="/arbeitslosengeld-rechner">ALG I Rechner</a>
+          <a href="/buergergeld-rechner">Bürgergeld</a>
+        </div>
+      </div>
+      <div>
+        <h4>Studium &amp; mehr</h4>
+        <div class="site-footer__links">
+          <a href="/bafoeg-rechner">BAföG-Rechner</a>
+          <a href="/bafoeg-rueckzahlung">BAföG-Rückzahlung</a>
+          <a href="/grundsicherung">Grundsicherung</a>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>&copy; 2026 Rechner-Online.info &mdash; Alle Angaben ohne Gewähr</span>
+      <div class="site-footer__legal">
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

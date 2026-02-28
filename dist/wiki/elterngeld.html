@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elterngeld 2026 berechnen: Höhe, Freigrenzen & Steuerklassen-Trick | Rechner-Online.info</title>
+  <meta name="description" content="Ratgeber zum Elterngeld 2026: Wie Sie Basiselterngeld und ElterngeldPlus berechnen, den Steuerklassen-Trick anwenden und den Anspruch richtig beantragen.">
+  <link rel="canonical" href="https://bruttonetto-sigma.vercel.app/wiki/elterngeld">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Elterngeld 2026 berechnen: Höhe, Freigrenzen & Steuerklassen-Trick | Rechner-Online.info">
+  <meta property="og:description" content="Ratgeber zum Elterngeld 2026: Wie Sie Basiselterngeld und ElterngeldPlus berechnen, den Steuerklassen-Trick anwenden und den Anspruch richtig beantragen.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+<link rel="stylesheet" href="/css/bundle.css">
+
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<header class="site-header" role="banner">
+  <div class="container">
+    <div class="site-header__inner">
+      <a href="/" class="site-logo" aria-label="Rechner-Online.info Startseite">
+        <span class="site-logo__icon">R</span>
+        <span>Rechner-Online<span class="site-logo__year">2026</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <nav class="main-nav" role="navigation" aria-label="Hauptnavigation">
+        <a href="/" class="main-nav__link ">Startseite</a>
+        <a href="/brutto-netto-rechner" class="main-nav__link ">Gehaltsrechner</a>
+        <a href="/geldwerter-vorteil" class="main-nav__link ">Firmenwagen</a>
+        <a href="/teilzeitrechner" class="main-nav__link ">Teilzeit</a>
+        <a href="/arbeitslosengeld-rechner" class="main-nav__link ">ALG I</a>
+        <a href="/rentenrechner" class="main-nav__link ">Rente</a>
+        <a href="/blog" class="main-nav__link ">Blog</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   UI UTILITIES — Shared UI helpers for all calculator pages
+   ══════════════════════════════════════════════════════════ */
+
+const RechnerUI = (() => {
+  'use strict';
+
+  // ── Helpers ──
+  const escapeHTML = (str) => String(str).replace(/[&<>'"]/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  }[char] || char));
+
+  // ── Mobile Navigation ──
+  function initNav() {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.querySelector('.main-nav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', nav.classList.contains('open'));
+      });
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+          nav.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  }
+
+  // ── FAQ Accordion ──
+  function initFAQ() {
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const answer = item.querySelector('.faq-answer');
+        const isOpen = item.classList.contains('open');
+
+        // Close all others
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          if (openItem !== item) {
+            openItem.classList.remove('open');
+            openItem.querySelector('.faq-answer').style.maxHeight = '0';
+          }
+        });
+
+        if (isOpen) {
+          item.classList.remove('open');
+          answer.style.maxHeight = '0';
+        } else {
+          item.classList.add('open');
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+      });
+    });
+  }
+
+  // ── Number Input Formatting ──
+  function initEuroInputs() {
+    document.querySelectorAll('.form-input[data-type="euro"]').forEach(input => {
+      input.addEventListener('blur', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val) && val > 0) {
+          input.value = val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      });
+      input.addEventListener('focus', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val)) {
+          input.value = val.toString().replace('.', ',');
+        }
+      });
+    });
+  }
+
+  /** Parse German number format (1.234,56 → 1234.56) */
+  function parseGermanNumber(str) {
+    if (typeof str === 'number') return str;
+    if (!str) return 0;
+
+    let s = str.toString().trim();
+
+    // If it has a comma, treat as German format.
+    if (s.includes(',')) {
+      return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    // If it has NO comma, check dots
+    const dotCount = (s.match(/\./g) || []).length;
+    if (dotCount > 1) {
+      // Multiple dots (e.g., 1.234.567) -> treat as thousand separators
+      return parseFloat(s.replace(/\./g, '')) || 0;
+    } else if (dotCount === 1) {
+      // Single dot. Is it a decimal or thousand separator?
+      const parts = s.split('.');
+      if (parts[1].length === 3) {
+        // "1.234" -> exactly 3 digits after dot, treat as thousand separator
+        return parseFloat(s.replace('.', '')) || 0;
+      }
+      // "1234.56" -> otherwise, treat as English decimal dot
+      return parseFloat(s) || 0;
+    }
+
+    // No dots, no commas
+    return parseFloat(s) || 0;
+  }
+
+  // ── Donut Chart ──
+  /**
+   * Draw a donut chart using SVG.
+   * @param {string} containerId - ID of the container element
+   * @param {Array} segments - [{label, value, color}]
+   * @param {string} centerText - Text to show in center
+   */
+  function drawDonut(containerId, segments, centerText, centerLabel) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const total = segments.reduce((sum, s) => sum + s.value, 0);
+    if (total <= 0) {
+      container.innerHTML = '<p style="text-align:center;color:var(--color-text-muted);padding:2rem;">Bitte Bruttoeinkommen eingeben</p>';
+      return;
+    }
+
+    const size = 200;
+    const cx = size / 2, cy = size / 2;
+    const outerR = 90, innerR = 60;
+    const gap = 0.02; // gap between segments in radians
+
+    let currentAngle = 0;
+    let paths = '';
+
+    segments.forEach(seg => {
+      if (seg.value <= 0) return;
+      const fraction = seg.value / total;
+      const startAngle = currentAngle + gap / 2;
+      const endAngle = currentAngle + fraction * Math.PI * 2 - gap / 2;
+
+      if (endAngle - startAngle < 0.01) {
+        currentAngle += fraction * Math.PI * 2;
+        return;
+      }
+
+      const x1o = cx + outerR * Math.cos(startAngle);
+      const y1o = cy + outerR * Math.sin(startAngle);
+      const x2o = cx + outerR * Math.cos(endAngle);
+      const y2o = cy + outerR * Math.sin(endAngle);
+      const x1i = cx + innerR * Math.cos(endAngle);
+      const y1i = cy + innerR * Math.sin(endAngle);
+      const x2i = cx + innerR * Math.cos(startAngle);
+      const y2i = cy + innerR * Math.sin(startAngle);
+
+      const largeArc = fraction > 0.5 ? 1 : 0;
+
+      const safeLabelTooltip = escapeHTML(`${seg.label}: ${Steuer2026.formatEuro(seg.value)}`);
+      paths += `<path d="M ${x1o} ${y1o} A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2o} ${y2o} L ${x1i} ${y1i} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x2i} ${y2i} Z" fill="${seg.color}" opacity="0.9"><title>${safeLabelTooltip}</title></path>`;
+
+      currentAngle += fraction * Math.PI * 2;
+    });
+
+    container.innerHTML = `
+      <div class="donut-chart">
+        <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Gehaltsaufteilung">
+          ${paths}
+        </svg>
+        <div class="donut-chart__center">
+          <div class="donut-chart__center-value">${escapeHTML(centerText)}</div>
+          <div class="donut-chart__center-label">${escapeHTML(centerLabel || '')}</div>
+        </div>
+      </div>
+    `;
+
+    // Legend
+    const legendHTML = segments.filter(s => s.value > 0).map(s =>
+      `<span class="chart-legend__item"><span class="chart-legend__dot" style="background:${s.color}"></span>${escapeHTML(s.label)}</span>`
+    ).join('');
+
+    // Insert legend after chart
+    const legendEl = container.parentElement.querySelector('.chart-legend');
+    if (legendEl) legendEl.innerHTML = legendHTML;
+  }
+
+  // ── Form Binding Helper ──
+  /**
+   * Collect all form values from a calculator form.
+   * Uses data-field attributes on inputs.
+   */
+  function collectFormValues(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return {};
+    const values = {};
+    form.querySelectorAll('[data-field]').forEach(el => {
+      const field = el.dataset.field;
+      const type = el.dataset.type || 'text';
+
+      if (el.type === 'radio') {
+        if (el.checked) values[field] = type === 'number' ? parseFloat(el.value) : el.value;
+      } else if (el.type === 'checkbox') {
+        values[field] = el.checked;
+      } else if (type === 'euro' || type === 'number') {
+        values[field] = parseGermanNumber(el.value);
+      } else if (type === 'percent') {
+        values[field] = parseGermanNumber(el.value) / 100;
+      } else {
+        values[field] = el.value;
+      }
+    });
+    return values;
+  }
+
+  /**
+   * Bind onChange/onInput to all form fields and trigger a callback.
+   * Uses Debounce to prevent Main Thread blocking on complex calculations.
+   */
+  function bindCalculation(formId, callback) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let debounceTimer;
+
+    const handler = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const values = collectFormValues(formId);
+        try {
+          callback(values);
+        } catch (e) {
+          console.error('Calculation error:', e);
+        }
+      }, 250); // 250ms debounce
+    };
+
+    form.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    // Initial calculation (sync)
+    const initialValues = collectFormValues(formId);
+    try {
+      callback(initialValues);
+    } catch (e) {
+      console.error('Initial calculation error:', e);
+    }
+  }
+
+  // ── Smooth Number Animation ──
+  function animateValue(elementId, newValue, duration = 300) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.textContent = Steuer2026.formatEuro(newValue);
+  }
+
+  // ── Init All ──
+  function init() {
+    initNav();
+    initFAQ();
+    initEuroInputs();
+  }
+
+  // Auto-init on DOMContentLoaded
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', init);
+  }
+
+  return {
+    init,
+    initNav,
+    initFAQ,
+    parseGermanNumber,
+    drawDonut,
+    collectFormValues,
+    bindCalculation,
+    animateValue,
+    formatEuro: (n) => Steuer2026.formatEuro(n),
+  };
+})();
+
+if (typeof window !== 'undefined') window.RechnerUI = RechnerUI;
+
+</script>
+<main id="main-content">
+    <article class="container article-content">
+        <header class="article-header">
+            <h1>Elterngeld 2026: Höhe, Varianten und der Steuerklassen-Trick</h1>
+            <p class="article-intro">Das Elterngeld ist die wichtigste staatliche finanzielle Stütze für Familien in der
+                Gründungsphase. Es fängt den Einkommenswegfall nach der Geburt ab. Wir erklären Ihnen die Unterschiede
+                zwischen Basiselterngeld und ElterngeldPlus, wie hoch die Einkommensgrenzen 2026 sind und wie Sie mit
+                der richtigen Steuerklasse Tausende Euro mehr erhalten.</p>
+        </header>
+
+        <!-- QUICK-ANSWER BOX (para Featured Snippet) -->
+        <div class="info-box info-box--highlight">
+            <p><strong>Wie hoch ist das Elterngeld in Deutschland?</strong><br>
+                Das reguläre <strong>Basiselterngeld</strong> ersetzt grundsätzlich <strong>65 bis 67 Prozent</strong>
+                des wegfallenden monatlichen Nettoeinkommens aus den 12 Monaten vor der Geburt. Es beträgt gesetzlich
+                garantiert mindestens 300 Euro und ist nach oben auf maximal <strong>1.800 Euro pro Monat</strong>
+                gedeckelt. Geringverdiener (unter 1.000 Euro Netto) erhalten einen höheren Prozentsatz von bis zu 100 %
+                Ersatzleistung.</p>
+        </div>
+
+        <!-- INHALTSVERZEICHNIS (Table of Contents) -->
+        <nav class="toc" aria-label="Inhaltsverzeichnis">
+            <h2>Inhaltsverzeichnis</h2>
+            <ol>
+                <li><a href="#section-1">1. Basiselterngeld vs. ElterngeldPlus</a></li>
+                <li><a href="#section-2">2. Der Partnerschaftsbonus für Teilzeit-Eltern</a></li>
+                <li><a href="#section-3">3. Die Einkommensgrenze 2026: Wer leer ausgeht</a></li>
+                <li><a href="#section-4">4. Der Steuerklassen-Trick: Mehr Elterngeld durch Wechsel</a></li>
+                <li><a href="#section-5">5. Geschwisterbonus, Mehrlinge und Mutterschaftsgeld</a></li>
+                <li><a href="#section-6">6. Antragstellung und der Progressionsvorbehalt</a></li>
+            </ol>
+        </nav>
+
+        <!-- CONTENT SECTIONS -->
+        <!-- INTERNAL LINK BOX -->
+        <div class="info-box info-box--cta">
+            <p><strong>Jetzt berechnen:</strong> Wie viel Geld steht Ihnen nach der Geburt exakt zu? Nutzen Sie unseren
+                detaillierten <a href="/elterngeldrechner">Elterngeldrechner</a>, um verschiedene Bezugs-Szenarien für
+                beide Partner durchzuspielen.</p>
+        </div>
+
+        <section id="section-1">
+            <h2>Basiselterngeld vs. ElterngeldPlus im Vergleich</h2>
+            <p>Mütter und Väter können die staatliche Förderung in Deutschland flexibel an ihre Lebenssituation (z. B.
+                rasche Rückkehr in Teilzeit) anpassen. Man unterscheidet zwei grundlegende Varianten, die auch
+                miteinander kombiniert werden dürfen:</p>
+
+            <h3>Das Basiselterngeld</h3>
+            <p>Dies ist der Klassiker für Eltern, die nach der Geburt erst einmal gar nicht arbeiten möchten.</p>
+            <ul>
+                <li><strong>Bezugsdauer:</strong> Grundsätzlich bis zu 12 Monate. Wenn der Partner ebenfalls mindestens
+                    zwei Monate lang in Elternzeit geht (sogenannte Partnermonate), verlängert sich der Anspruch auf 14
+                    Monate. Alleinerziehende haben direkt Anspruch auf volle 14 Monate.</li>
+                <li><strong>Höhe:</strong> Zwischen 300 Euro und maximal 1.800 Euro pro Monat.</li>
+                <li><strong>Einschränkung:</strong> Man darf währenddessen maximal 32 Stunden pro Woche arbeiten,
+                    allerdings wird das Teilzeit-Gehalt dann voll auf das Basiselterngeld angerechnet (was finanziell
+                    oft unvorteilhaft ist).</li>
+            </ul>
+
+            <h3>Das ElterngeldPlus</h3>
+            <p>Diese Variante wurde speziell für Eltern geschaffen, die nach der Geburt recht bald wieder in Teilzeit in
+                den Beruf einsteigen möchten.</p>
+            <ul>
+                <li><strong>Bezugsdauer:</strong> Doppelt so lang wie das Basiselterngeld. Ein Monat Basiselterngeld
+                    lässt sich in zwei Monate ElterngeldPlus umwandeln. Sie können es bis maximal zum 32. Lebensmonat
+                    des Kindes beziehen.</li>
+                <li><strong>Höhe:</strong> Zwischen 150 Euro und maximal 900 Euro pro Monat (exakt die Hälfte des
+                    Basiselterngeldes).</li>
+                <li><strong>Der große Vorteil:</strong> Wenn Sie in Teilzeit (bis max. 32 Std./Woche) arbeiten, wird Ihr
+                    Gehalt hier <em>deutlich günstiger</em> verrechnet. Sie haben am Monatsende in der Summe aus
+                    Teilzeitgehalt + ElterngeldPlus oft deutlich mehr Geld zur Verfügung als beim Basiselterngeld mit
+                    Teilzeitjob.</li>
+            </ul>
+        </section>
+
+        <section id="section-2">
+            <h2>Der Partnerschaftsbonus: Extra-Monate für moderne Familien</h2>
+            <p>Der Staat belohnt Paare, die sich Erwerbs- und Familienarbeit fair teilen. Entscheiden sich Mutter und
+                Vater dafür, gleichzeitig in rechnerischer Teilzeit zu arbeiten, winkt der Partnerschaftsbonus.</p>
+            <p><strong>Die Voraussetzung:</strong> Beide Elternteile müssen für mindestens zwei, drei oder maximal vier
+                aufeinanderfolgende Monate <strong>gleichzeitig zwischen 24 und 32 Stunden pro Woche</strong> arbeiten.
+            </p>
+            <p>Erfüllen Sie diese Kriterien, schenkt der Staat jedem von Ihnen bis zu 4 zusätzliche Monate
+                ElterngeldPlus (also insgesamt 8 Extra-Monatsbudgets für die Familie). Auch Alleinerziehende können
+                diese Extra-Monate beantragen, wenn sie das vorgegebene Stundenpensum einhalten.</p>
+        </section>
+
+        <section id="section-3">
+            <h2>Die Einkommensgrenze 2026: Wer geht leer aus?</h2>
+            <p>In den vergangenen Jahren wurde die Grenze für Spitzenverdiener auf Druck des Bundeshaushalts massiv
+                herabgesetzt. Für Geburten im Kalenderjahr 2026 (geltend seit der letzten Absenkungsstufe im April 2024)
+                hat der Gesetzgeber die Kappungsgrenze endgültig fixiert:</p>
+            <p><strong>Die Grenze liegt bei 175.000 Euro zu versteuerndem Jahreseinkommen (zvE).</strong></p>
+            <p>Diese Grenze gilt gleichermaßen für gemeinsam veranlagte Paare (Summe beider Einkommen) als auch für
+                Alleinerziehende. Liegt das zvE aus dem letzten abgeschlossenen Steuerjahr vor der Geburt auch nur einen
+                Euro über dieser Schwelle von 175.000 Euro, entfällt der Anspruch auf das Elterngeld zu 100 Prozent.</p>
+            <p><em>Wichtig für die Praxis:</em> Das "zu versteuernde Einkommen" ist nicht Ihr Bruttogehalt! Um ein zvE
+                von 175.000 € zu erreichen, müssen Sie (bzw. Sie beide zusammen) de facto ein vertragliches gemeinsames
+                Bruttogehalt von fast 200.000 Euro im Jahr erwirtschaften (da Werbungskosten, Freibeträge und
+                Vorsorgeaufwendungen vom Brutto zuvor abgezogen werden).</p>
+        </section>
+
+        <section id="section-4">
+            <h2>Der Steuerklassen-Trick: Mehr Geld durch rechtzeitigen Wechsel</h2>
+            <p>Dies ist der wohl bekannteste und absolut legale Gestaltungstrick werdender Eltern in Deutschland. Das
+                Elterngeld berechnet sich aus dem Nettoeinkommen der letzten 12 Abrechnungsmonate vor dem Geburtsmonat
+                (Mutterschutz-Ausklammerung beachten).</p>
+            <p>Da die <a href="/steuerklassen">Steuerklassen</a> direkten Einfluss auf Ihr monatliches Nettoeinkommen
+                haben, können Sie durch einen gezielten Wechsel die Höhe der staatlichen Zahlung massiv nach oben
+                treiben. Das Prinzip:</p>
+            <ul>
+                <li>Der Elternteil, der nach der Geburt die längere Zeit hauptsächlich zu Hause bleiben (und das meiste
+                    Elterngeld beziehen) wird, wechselt frühzeitig in die <strong>Steuerklasse III</strong>.</li>
+                <li>Dadurch steigt sein Netto-Gehalt in den Monaten vor der Geburt künstlich an. Da dieses höhere Netto
+                    die Berechnungsgrundlage bildet, steigt anschließend auch das bewilligte Elterngeld (denn 65% von
+                    einem höheren Netto ist ein höherer Euro-Betrag).</li>
+                <li>Der andere Partner rutscht notgedrungen in die sehr teure Klasse V und hat vor der Geburt weniger
+                    Netto. Die Differenz gleicht das Finanzamt später bei der verpflichtenden jährlichen Steuererklärung
+                    aus. Das künstlich erhöhte Elterngeld aber <em>behalten Sie dauerhaft zusätzlich</em>!</li>
+            </ul>
+            <p><strong>Achtung, harte Frist:</strong> Das Finanzamt und die Elterngeldstelle verlangen, dass die neue
+                Steuerklasse in den relevanten 12 Monaten "überwiegend" (also mindestens in 7 Monaten) bestanden haben
+                muss. Sie müssen den Steuerklassenwechsel (am besten per ELSTER-Formular) spätestens 7 volle
+                Kalendermonate vor dem Beginn des Mutterschutzes beim Finanzamt beantragt haben. Experten raten dazu,
+                den Wechsel direkt beim allerersten positiven Schwangerschaftstest einzureichen.</p>
+        </section>
+
+        <!-- TABLAS (Bonusübersicht) -->
+        <section id="section-5">
+            <h2>Geschwisterbonus, Mehrlingszuschlag & Mutterschaftsgeld</h2>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Sonderfall</th>
+                            <th>Finanzielle Auswirkung bei der Berechnung</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Geschwisterbonus</strong></td>
+                            <td>Leben im Haushalt weitere Kinder (mind. ein Kind unter 3 Jahren oder zwei unter 6
+                                Jahren), wird das errechnete Elterngeld pauschal um <strong>10 Prozent</strong> erhöht
+                                (mind. aber um absolute 75 Euro beim Basiselterngeld).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mehrlingszuschlag</strong></td>
+                            <td>Bekommen Sie Zwillinge oder Drillinge, gibt es das Elterngeld trotzdem nur einmalig. Sie
+                                erhalten aber pauschal <strong>300 Euro extra</strong> für jedes weitere neugeborene
+                                Kind auf die Summe aufgeschlagen.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mutterschaftsgeld</strong></td>
+                            <td>Mütter erhalten rund um die Geburt das Mutterschaftsgeld der Krankenkasse. Dieses
+                                Gehaltssurrogat wird <strong>vollständig ("Woche für Woche") mit dem Elterngeld
+                                    verrechnet</strong>, weshalb Mütter im realen Leben formal in den ersten
+                                Lebensmonaten des Kindes gar kein Netto-Elterngeld ausgezahlt bekommen.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="section-6">
+            <h2>Antragstellung und die Falle im Folgejahr (Progressionsvorbehalt)</h2>
+            <p>Den Antrag auf Elterngeld können Sie erst <em>nach</em> der Geburt stellen, da die rechtmäßige
+                Geburtsurkunde das wichtigste Anlage-Dokument darstellt. Zuständig sind die lokalen Elterngeldstellen
+                (oft angesiedelt bei Jugendämtern oder Landratsämtern). Sie können das Geld maximal für drei
+                Lebensmonate rückwirkend beantragen – warten Sie also nach dem Krankenhausaufenthalt nicht zu lange mit
+                dem Behördengang.</p>
+            <p><strong>Steuerliche Behandlung (Progressionsvorbehalt):</strong><br>
+                Ein gefährlicher Irrtum ist der Glaube, das Elterngeld spiele für das Finanzamt keine Rolle. Zwar ist
+                die Überweisung des Staates per Gesetz komplett steuerfrei. Die ausgezahlte Jahres-Summe des Elterngelds
+                rückt aber unter den <strong>Progressionsvorbehalt</strong>. Das Finanzamt addiert das erhaltene
+                Elterngeld fiktiv zu Ihren restlichen Einkommen (z.B. Lohn des Partners), ermittelt für diesen fiktiven
+                höheren Gesamtbetrag den individuellen Einkommensteuersatz und wendet diesen höheren, verteuerten
+                Steuersatz dann auf Ihr restliches Arbeitseinkommen an. Wer Lohnersatzleistungen wie Elterngeld (oder <a
+                    href="/kurzarbeitergeld-rechner">Kurzarbeitergeld</a>) bezieht, ist zwingend abgabepflichtig für
+                eine Steuererklärung und muss oftmals mit einer nervenzermürbenden Steuernachzahlung im Folgejahr
+                rechnen.</p>
+        </section>
+
+        <!-- FAQ SECTION — siempre 5 preguntas -->
+        <section id="faq">
+            <h2>Häufige Fragen (FAQ) zum Elterngeld</h2>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Welche 12 Monate zählen bei der
+                        Netto-Berechnung?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Maßgeblich sind die letzten zwölf vollen Kalendermonate direkt
+                            vor dem Kalendermonat der Geburt („Bemessungszeitraum“). Bei Müttern zählen die zwölf
+                            Kalendermonate vor dem Eintritt in die gesetzliche Mutterschutzfrist. Wenn Sie in diesem
+                            Zeitraum krank waren und Krankengeld bezogen haben, fallen diese Monate nicht negativ ins
+                            Gewicht – sie werden ausgeklammert und die Behörde rückt dafür in der Historie weiter in die
+                            Vergangenheit zurück.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Zählen Weihnachts- und Urlaubsgeld beim Gehalt
+                        mit?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Leider nein, diese Einmalzahlungen streicht die Elterngeldstelle
+                            rigoros aus der Berechnung. Das deutsche Gesetz verlangt für die Bemessung streng das
+                            „laufende“ Arbeitsentgelt. Lediglich fixe, arbeitsvertraglich laufend gezahlte Boni,
+                            Provisionen oder monatlich kontinuierlich abgerechnete Schichtzulagen steigern somit Ihren
+                            errechneten Elterngeld-Anspruch.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Haben Selbstständige und Unternehmer ebenfalls
+                        Anspruch?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Ja, vollumfänglich. Bei Selbstständigen, Gewerbetreibenden und
+                            Freiberuflern gilt als Bemessungsgrundlage allerdings nicht das Gehalt der letzten 12
+                            Monate, sondern streng der bilanzielle Unternehmensgewinn (Versteuertes Einkommen gemäß
+                            Steuerbescheid) des letzten komplett abgeschlossenen Kalenderjahres (Wirtschaftsjahres) vor
+                            der Geburt des Kindes.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Kann ich den Antrag nach der Einreichung noch
+                        einmal ändern?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Sie dürfen Ihre Bezugsmonate (die gewählte Aufteilung zwischen
+                            Mutter und Vater sowie den internen Wechsel zwischen Basis-Elterngeld und der Plus-Variante)
+                            während der Laufzeit grundsätzlich einmalig ändern, ohne dafür Gründe angeben zu müssen. In
+                            besonderen Härtefällen (schwere Krankheit, Arbeitslosigkeit des Partners) billigt die
+                            Behörde auch ausnahmsweise weitere Änderungsanträge.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Dürfen Mutter und Vater gleichzeitig Elterngeld
+                        beziehen?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Ja, Sie können die Monate völlig parallel oder versetzt nehmen.
+                            Eine drastische Neuregelung greift aber seit Geburten im April 2024: Die Eltern dürfen das
+                            klassische Basiselterngeld maximal nur für einen einzigen Monat (!) gleichzeitig
+                            ("parallel") beanspruchen. Möchten Sie länger zeitgleich zuhause bleiben, muss zwingend
+                            mindestens einer der beiden Partner für diese Monate das ElterngeldPlus auswählen.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </article>
+</main>
+
+<!-- Schema.org Article -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Elterngeld 2026: Höhe, Varianten und der Steuerklassen-Trick",
+  "description": "Ratgeber zum Elterngeld 2026: Wie Sie Basiselterngeld und ElterngeldPlus berechnen, den Steuerklassen-Trick anwenden und den Anspruch richtig beantragen.",
+  "author": { "@type": "Organization", "name": "Rechner-Online.info" },
+  "datePublished": "2026-02-21",
+  "dateModified": "2026-02-21"
+}
+</script>
+
+<!-- Schema.org FAQPage -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Welche 12 Monate zählen bei der Netto-Berechnung?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Maßgeblich sind die letzten zwölf vollen Kalendermonate direkt vor dem Kalendermonat der Geburt („Bemessungszeitraum“). Bei Müttern zählen die zwölf Kalendermonate vor dem Eintritt in die gesetzliche Mutterschutzfrist. Wenn Sie in diesem Zeitraum krank waren und Krankengeld bezogen haben, fallen diese Monate nicht negativ ins Gewicht – sie werden ausgeklammert und die Behörde rückt dafür in der Historie weiter in die Vergangenheit zurück."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Zählen Weihnachts- und Urlaubsgeld beim Gehalt mit?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Leider nein, diese Einmalzahlungen streicht die Elterngeldstelle rigoros aus der Berechnung. Das deutsche Gesetz verlangt für die Bemessung streng das „laufende“ Arbeitsentgelt. Lediglich fixe, arbeitsvertraglich laufend gezahlte Boni, Provisionen oder monatlich kontinuierlich abgerechnete Schichtzulagen steigern somit Ihren errechneten Elterngeld-Anspruch."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Haben Selbstständige und Unternehmer ebenfalls Anspruch?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja, vollumfänglich. Bei Selbstständigen, Gewerbetreibenden und Freiberuflern gilt als Bemessungsgrundlage allerdings nicht das Gehalt der letzten 12 Monate, sondern streng der bilanzielle Unternehmensgewinn (Versteuertes Einkommen gemäß Steuerbescheid) des letzten komplett abgeschlossenen Kalenderjahres (Wirtschaftsjahres) vor der Geburt des Kindes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kann ich den Antrag nach der Einreichung noch einmal ändern?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sie dürfen Ihre Bezugsmonate (die gewählte Aufteilung zwischen Mutter und Vater sowie den internen Wechsel zwischen Basis-Elterngeld und der Plus-Variante) während der Laufzeit grundsätzlich einmalig ändern, ohne dafür Gründe angeben zu müssen. In besonderen Härtefällen (schwere Krankheit, Arbeitslosigkeit des Partners) billigt die Behörde auch ausnahmsweise weitere Änderungsanträge."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Dürfen Mutter und Vater gleichzeitig Elterngeld beziehen?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja, Sie können die Monate völlig parallel oder versetzt nehmen. Eine drastische Neuregelung greift aber seit Geburten im April 2024: Die Eltern dürfen das klassische Basiselterngeld maximal nur für einen einzigen Monat (!) gleichzeitig (\"parallel\") beanspruchen. Möchten Sie länger zeitgleich zuhause bleiben, muss zwingend mindestens einer der beiden Partner für diese Monate das ElterngeldPlus auswählen."
+      }
+    }
+  ]
+}
+</script>
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" class="site-logo" style="margin-bottom:var(--space-4)">
+          <span class="site-logo__icon">R</span>
+          <span>Rechner-Online</span>
+        </a>
+        <p>Kostenlose Online-Rechner für Gehalt, Steuern, Rente und Sozialversicherung in Deutschland. Alle Berechnungen basieren auf den aktuellen gesetzlichen Vorgaben für das Jahr 2026.</p>
+      </div>
+      <div>
+        <h4>Gehaltsrechner</h4>
+        <div class="site-footer__links">
+          <a href="/brutto-netto-rechner">Brutto-Netto-Rechner</a>
+          <a href="/gehaltsrechner-arbeitgeber">Arbeitgeberrechner</a>
+          <a href="/geldwerter-vorteil">Firmenwagenrechner</a>
+          <a href="/teilzeitrechner">Teilzeitrechner</a>
+          <a href="/kurzarbeitergeld">Kurzarbeitergeld</a>
+          <a href="/pendlerpauschale">Pendlerpauschale</a>
+          <a href="/elterngeldrechner">Elterngeldrechner</a>
+        </div>
+      </div>
+      <div>
+        <h4>Rente &amp; Soziales</h4>
+        <div class="site-footer__links">
+          <a href="/rentenrechner">Rentenrechner</a>
+          <a href="/rentenpunkte">Rentenpunkte</a>
+          <a href="/riester-rente">Riester-Rente</a>
+          <a href="/witwenrente">Witwenrente</a>
+          <a href="/arbeitslosengeld-rechner">ALG I Rechner</a>
+          <a href="/buergergeld-rechner">Bürgergeld</a>
+        </div>
+      </div>
+      <div>
+        <h4>Studium &amp; mehr</h4>
+        <div class="site-footer__links">
+          <a href="/bafoeg-rechner">BAföG-Rechner</a>
+          <a href="/bafoeg-rueckzahlung">BAföG-Rückzahlung</a>
+          <a href="/grundsicherung">Grundsicherung</a>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>&copy; 2026 Rechner-Online.info &mdash; Alle Angaben ohne Gewähr</span>
+      <div class="site-footer__legal">
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

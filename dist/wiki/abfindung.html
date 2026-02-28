@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abfindung & Steuern 2026: So viel bleibt netto übrig | Rechner-Online.info</title>
+  <meta name="description" content="Wie Sie Ihre Abfindung 2026 optimal versteuern, wie die Fünftelregelung funktioniert und was Sie bei der Steuererklärung zwingend beachten müssen.">
+  <link rel="canonical" href="https://bruttonetto-sigma.vercel.app/wiki/abfindung">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Abfindung & Steuern 2026: So viel bleibt netto übrig | Rechner-Online.info">
+  <meta property="og:description" content="Wie Sie Ihre Abfindung 2026 optimal versteuern, wie die Fünftelregelung funktioniert und was Sie bei der Steuererklärung zwingend beachten müssen.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="de_DE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+<link rel="stylesheet" href="/css/bundle.css">
+
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<header class="site-header" role="banner">
+  <div class="container">
+    <div class="site-header__inner">
+      <a href="/" class="site-logo" aria-label="Rechner-Online.info Startseite">
+        <span class="site-logo__icon">R</span>
+        <span>Rechner-Online<span class="site-logo__year">2026</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <nav class="main-nav" role="navigation" aria-label="Hauptnavigation">
+        <a href="/" class="main-nav__link ">Startseite</a>
+        <a href="/brutto-netto-rechner" class="main-nav__link ">Gehaltsrechner</a>
+        <a href="/geldwerter-vorteil" class="main-nav__link ">Firmenwagen</a>
+        <a href="/teilzeitrechner" class="main-nav__link ">Teilzeit</a>
+        <a href="/arbeitslosengeld-rechner" class="main-nav__link ">ALG I</a>
+        <a href="/rentenrechner" class="main-nav__link ">Rente</a>
+        <a href="/blog" class="main-nav__link ">Blog</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   UI UTILITIES — Shared UI helpers for all calculator pages
+   ══════════════════════════════════════════════════════════ */
+
+const RechnerUI = (() => {
+  'use strict';
+
+  // ── Helpers ──
+  const escapeHTML = (str) => String(str).replace(/[&<>'"]/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  }[char] || char));
+
+  // ── Mobile Navigation ──
+  function initNav() {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.querySelector('.main-nav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', nav.classList.contains('open'));
+      });
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+          nav.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  }
+
+  // ── FAQ Accordion ──
+  function initFAQ() {
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const answer = item.querySelector('.faq-answer');
+        const isOpen = item.classList.contains('open');
+
+        // Close all others
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          if (openItem !== item) {
+            openItem.classList.remove('open');
+            openItem.querySelector('.faq-answer').style.maxHeight = '0';
+          }
+        });
+
+        if (isOpen) {
+          item.classList.remove('open');
+          answer.style.maxHeight = '0';
+        } else {
+          item.classList.add('open');
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+      });
+    });
+  }
+
+  // ── Number Input Formatting ──
+  function initEuroInputs() {
+    document.querySelectorAll('.form-input[data-type="euro"]').forEach(input => {
+      input.addEventListener('blur', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val) && val > 0) {
+          input.value = val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      });
+      input.addEventListener('focus', () => {
+        let val = parseGermanNumber(input.value);
+        if (!isNaN(val)) {
+          input.value = val.toString().replace('.', ',');
+        }
+      });
+    });
+  }
+
+  /** Parse German number format (1.234,56 → 1234.56) */
+  function parseGermanNumber(str) {
+    if (typeof str === 'number') return str;
+    if (!str) return 0;
+
+    let s = str.toString().trim();
+
+    // If it has a comma, treat as German format.
+    if (s.includes(',')) {
+      return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    // If it has NO comma, check dots
+    const dotCount = (s.match(/\./g) || []).length;
+    if (dotCount > 1) {
+      // Multiple dots (e.g., 1.234.567) -> treat as thousand separators
+      return parseFloat(s.replace(/\./g, '')) || 0;
+    } else if (dotCount === 1) {
+      // Single dot. Is it a decimal or thousand separator?
+      const parts = s.split('.');
+      if (parts[1].length === 3) {
+        // "1.234" -> exactly 3 digits after dot, treat as thousand separator
+        return parseFloat(s.replace('.', '')) || 0;
+      }
+      // "1234.56" -> otherwise, treat as English decimal dot
+      return parseFloat(s) || 0;
+    }
+
+    // No dots, no commas
+    return parseFloat(s) || 0;
+  }
+
+  // ── Donut Chart ──
+  /**
+   * Draw a donut chart using SVG.
+   * @param {string} containerId - ID of the container element
+   * @param {Array} segments - [{label, value, color}]
+   * @param {string} centerText - Text to show in center
+   */
+  function drawDonut(containerId, segments, centerText, centerLabel) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const total = segments.reduce((sum, s) => sum + s.value, 0);
+    if (total <= 0) {
+      container.innerHTML = '<p style="text-align:center;color:var(--color-text-muted);padding:2rem;">Bitte Bruttoeinkommen eingeben</p>';
+      return;
+    }
+
+    const size = 200;
+    const cx = size / 2, cy = size / 2;
+    const outerR = 90, innerR = 60;
+    const gap = 0.02; // gap between segments in radians
+
+    let currentAngle = 0;
+    let paths = '';
+
+    segments.forEach(seg => {
+      if (seg.value <= 0) return;
+      const fraction = seg.value / total;
+      const startAngle = currentAngle + gap / 2;
+      const endAngle = currentAngle + fraction * Math.PI * 2 - gap / 2;
+
+      if (endAngle - startAngle < 0.01) {
+        currentAngle += fraction * Math.PI * 2;
+        return;
+      }
+
+      const x1o = cx + outerR * Math.cos(startAngle);
+      const y1o = cy + outerR * Math.sin(startAngle);
+      const x2o = cx + outerR * Math.cos(endAngle);
+      const y2o = cy + outerR * Math.sin(endAngle);
+      const x1i = cx + innerR * Math.cos(endAngle);
+      const y1i = cy + innerR * Math.sin(endAngle);
+      const x2i = cx + innerR * Math.cos(startAngle);
+      const y2i = cy + innerR * Math.sin(startAngle);
+
+      const largeArc = fraction > 0.5 ? 1 : 0;
+
+      const safeLabelTooltip = escapeHTML(`${seg.label}: ${Steuer2026.formatEuro(seg.value)}`);
+      paths += `<path d="M ${x1o} ${y1o} A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2o} ${y2o} L ${x1i} ${y1i} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x2i} ${y2i} Z" fill="${seg.color}" opacity="0.9"><title>${safeLabelTooltip}</title></path>`;
+
+      currentAngle += fraction * Math.PI * 2;
+    });
+
+    container.innerHTML = `
+      <div class="donut-chart">
+        <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Gehaltsaufteilung">
+          ${paths}
+        </svg>
+        <div class="donut-chart__center">
+          <div class="donut-chart__center-value">${escapeHTML(centerText)}</div>
+          <div class="donut-chart__center-label">${escapeHTML(centerLabel || '')}</div>
+        </div>
+      </div>
+    `;
+
+    // Legend
+    const legendHTML = segments.filter(s => s.value > 0).map(s =>
+      `<span class="chart-legend__item"><span class="chart-legend__dot" style="background:${s.color}"></span>${escapeHTML(s.label)}</span>`
+    ).join('');
+
+    // Insert legend after chart
+    const legendEl = container.parentElement.querySelector('.chart-legend');
+    if (legendEl) legendEl.innerHTML = legendHTML;
+  }
+
+  // ── Form Binding Helper ──
+  /**
+   * Collect all form values from a calculator form.
+   * Uses data-field attributes on inputs.
+   */
+  function collectFormValues(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return {};
+    const values = {};
+    form.querySelectorAll('[data-field]').forEach(el => {
+      const field = el.dataset.field;
+      const type = el.dataset.type || 'text';
+
+      if (el.type === 'radio') {
+        if (el.checked) values[field] = type === 'number' ? parseFloat(el.value) : el.value;
+      } else if (el.type === 'checkbox') {
+        values[field] = el.checked;
+      } else if (type === 'euro' || type === 'number') {
+        values[field] = parseGermanNumber(el.value);
+      } else if (type === 'percent') {
+        values[field] = parseGermanNumber(el.value) / 100;
+      } else {
+        values[field] = el.value;
+      }
+    });
+    return values;
+  }
+
+  /**
+   * Bind onChange/onInput to all form fields and trigger a callback.
+   * Uses Debounce to prevent Main Thread blocking on complex calculations.
+   */
+  function bindCalculation(formId, callback) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let debounceTimer;
+
+    const handler = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const values = collectFormValues(formId);
+        try {
+          callback(values);
+        } catch (e) {
+          console.error('Calculation error:', e);
+        }
+      }, 250); // 250ms debounce
+    };
+
+    form.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    // Initial calculation (sync)
+    const initialValues = collectFormValues(formId);
+    try {
+      callback(initialValues);
+    } catch (e) {
+      console.error('Initial calculation error:', e);
+    }
+  }
+
+  // ── Smooth Number Animation ──
+  function animateValue(elementId, newValue, duration = 300) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    el.textContent = Steuer2026.formatEuro(newValue);
+  }
+
+  // ── Init All ──
+  function init() {
+    initNav();
+    initFAQ();
+    initEuroInputs();
+  }
+
+  // Auto-init on DOMContentLoaded
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', init);
+  }
+
+  return {
+    init,
+    initNav,
+    initFAQ,
+    parseGermanNumber,
+    drawDonut,
+    collectFormValues,
+    bindCalculation,
+    animateValue,
+    formatEuro: (n) => Steuer2026.formatEuro(n),
+  };
+})();
+
+if (typeof window !== 'undefined') window.RechnerUI = RechnerUI;
+
+</script>
+<main id="main-content">
+    <article class="container article-content">
+        <header class="article-header">
+            <h1>Abfindung und Steuern 2026: Alles, was Sie wissen müssen</h1>
+            <p class="article-intro">Eine Abfindung soll den Verlust des Arbeitsplatzes finanziell abfedern. Doch
+                Vorsicht: Der Fiskus verlangt seinen Anteil. Wie Sie Ihre Einkommensteuer 2026 mithilfe der
+                Fünftelregelung legal senken können und was sich neuerdings geändert hat, erfahren Sie in diesem
+                Ratgeber.</p>
+        </header>
+
+        <!-- QUICK-ANSWER BOX (para Featured Snippet) -->
+        <div class="info-box info-box--highlight">
+            <p><strong>Was bleibt von der Abfindung 2026 netto übrig?</strong><br>
+                Abfindungen sind prinzipiell in voller Höhe lohn- und einkommensteuerpflichtig.
+                Sozialversicherungsbeiträge fallen darauf jedoch in der Regel nicht an. Um die hohe Steuerlast durch die
+                Progression abzumildern, kann die sogenannte <strong>Fünftelregelung</strong> angewendet werden. Wichtig
+                für 2026: Diese Steuerermäßigung wird nicht mehr automatisch vom Arbeitgeber berücksichtigt, sondern
+                muss von Ihnen selbst in der Steuererklärung beantragt werden.</p>
+        </div>
+
+        <!-- INHALTSVERZEICHNIS (Table of Contents) -->
+        <nav class="toc" aria-label="Inhaltsverzeichnis">
+            <h2>Inhaltsverzeichnis</h2>
+            <ol>
+                <li><a href="#section-1">1. Was ist eine Abfindung?</a></li>
+                <li><a href="#section-2">2. Die Fünftelregelung 2026: Steuern sparen bei der Abfindung</a></li>
+                <li><a href="#section-3">3. Änderung ab 2025: Arbeitgeber behält volle Lohnsteuer ein</a></li>
+                <li><a href="#section-4">4. Höhe der Abfindung: Die Faustformel</a></li>
+                <li><a href="#section-5">5. Auswirkung auf Arbeitslosengeld und Sozialversicherung</a></li>
+                <li><a href="#section-6">6. Tipps zur Steueroptimierung 2026</a></li>
+            </ol>
+        </nav>
+
+        <!-- CONTENT SECTIONS -->
+        <section id="section-1">
+            <h2>Was ist eine Abfindung?</h2>
+            <p>Eine Abfindung ist eine einmalige Sonderzahlung des Arbeitgebers an den Arbeitnehmer, die bei der
+                Beendigung des Arbeitsverhältnisses gezahlt wird. Sie dient als finanzielle Entschädigung für den
+                Verlust des Arbeitsplatzes und die damit verbundenen zukünftigen Verdienstausfälle.</p>
+            <p>Entgegen einem weit verbreiteten Irrtum gibt es (von wenigen Ausnahmen wie einem Sozialplan abgesehen) im
+                deutschen Arbeitsrecht keinen generellen gesetzlichen Anspruch auf eine Abfindung. Meist ist sie das
+                Ergebnis von Verhandlungen bei einem Aufhebungsvertrag oder im Rahmen einer Kündigungsschutzklage vor
+                dem Arbeitsgericht.</p>
+            <p>Sowohl für Arbeitgeber als auch für Arbeitnehmer kann eine Abfindungsvereinbarung sinnvoll sein: Der
+                Arbeitgeber vermeidet einen langwierigen und teuren Rechtsstreit, und der Arbeitnehmer sichert sich ein
+                beachtliches finanzielles Polster für die Zeit der Jobsuche.</p>
+        </section>
+
+        <section id="section-2">
+            <h2>Die Fünftelregelung 2026: Steuern sparen bei der Abfindung</h2>
+            <p>Da eine Abfindung zusammen mit dem regulären Gehalt in einem Steuerjahr zufließt, steigt das zu
+                versteuernde Einkommen sprunghaft an. Aufgrund der Steuerprogression im deutschen Steuersystem würde
+                dies zu einem überproportional hohen Steuersatz auf die Abfindung führen (sogenannte "Zusammenballung
+                von Einkünften").</p>
+            <p>Um diese unbillige Härte abzumildern, hat der Gesetzgeber den § 34 Einkommensteuergesetz (EStG)
+                geschaffen, besser bekannt als <strong>Fünftelregelung</strong>. Die Logik dahinter ist simpel, die
+                Berechnung komplex: Das Finanzamt tut rechnerisch so, als würde Ihnen die Abfindung gleichmäßig verteilt
+                über die nächsten fünf Jahre ausgezahlt werden. Die Steuer wird auf Basis eines Fünftels der Abfindung
+                ermittelt und das Ergebnis am Ende mit fünf multipliziert.</p>
+            <p>Die Voraussetzungen für die Fünftelregelung im Jahr 2026 sind:</p>
+            <ul>
+                <li>Die Zahlung erfolgt als Entschädigung für die Auflösung des Arbeitsverhältnisses.</li>
+                <li>Die Abfindung wird "zusammengeballt" in einem einzigen Kalenderjahr ausgezahlt.</li>
+                <li>Ihre gesamten Einkünfte in dem betreffenden Jahr (inkl. Abfindung) sind höher als sie bei einer
+                    regulären Weiterbeschäftigung gewesen wären.</li>
+            </ul>
+        </section>
+
+        <section id="section-3">
+            <h2>ACHTUNG: Neue Regeln ab 2025/2026 (Wachstumschancengesetz)</h2>
+            <p>Wer 2026 eine Abfindung erhält, muss eine gravierende Änderung gegenüber den Vorjahren beachten:
+                <strong>Arbeitgeber dürfen die Fünftelregelung nicht mehr direkt bei der Lohnabrechnung
+                    anwenden!</strong> Diese Regelung trat bereits zum 1. Januar 2025 in Kraft.</p>
+            <p>Für Sie als Arbeitnehmer bedeutet das: Wenn die Abfindung im Jahr 2026 auf Ihrem Konto eingeht, hat die
+                Personalabteilung darauf die volle, ungemilderte Lohnsteuer einbehalten. Der Auszahlungsbetrag ist also
+                zunächst deutlich geringer, als er mit Fünftelregelung wäre.</p>
+            <p>Um in den Genuss der Steuerersparnis zu kommen, müssen Sie bis zum nächsten Jahr warten und die
+                Fünftelregelung aktiv in Ihrer Einkommensteuererklärung beantragen (Anlage N, Zeilen 18 ff.). Das
+                Finanzamt prüft dann im Rahmen der Veranlagung automatisch, ob die Fünftelregelung (Günstigerprüfung)
+                für Sie vorteilhafter ist, und erstattet Ihnen die zu viel gezahlte Steuer (die sogenannte
+                Steuererstattung).</p>
+        </section>
+
+        <section id="section-4">
+            <h2>Höhe der Abfindung: Die Faustregel</h2>
+            <p>Wie bereits erwähnt, ist die Höhe der Abfindung im Regelfall frei verhandelbar. In der anwaltlichen
+                Praxis und vor den Arbeitsgerichten hat sich jedoch die sogenannte Regelabfindung als Richtwert
+                etabliert.</p>
+            <p>Die Formel lautet: <strong>0,5 Bruttomonatsgehälter pro Beschäftigungsjahr</strong>.</p>
+            <p><em>Beispiel:</em> Bei einem Bruttomonatsgehalt von 4.000 Euro und 10 Jahren Betriebszugehörigkeit
+                errechnet sich eine Regelabfindung von 20.000 Euro (4.000 * 0,5 * 10).</p>
+            <p>Je nach Brisanz des Falls, Verhandlungsgeschick und Stärke des Kündigungsschutzes (z. B. bei
+                Schwerbehinderung oder Betriebsratsmitgliedern) kann dieser Faktor aber auch problemlos auf 1,0 oder
+                mehr ansteigen. Bei betriebsbedingten Kündigungen mit Abfindungsangebot nach § 1a KSchG beläuft sie sich
+                gesetzlich fix auf den Faktor 0,5.</p>
+        </section>
+
+        <!-- INTERNAL LINK BOX -->
+        <div class="info-box info-box--cta">
+            <p><strong>Jetzt berechnen:</strong> Mit unserem <a href="/brutto-netto-rechner">Brutto-Netto-Rechner</a>
+                können Sie berechnen, wie viel von Ihrem regulären Gehalt nach Abzug von Lohnsteuer und Sozialabgaben
+                übrig bleibt.</p>
+        </div>
+
+        <section id="tabelle-fuenftelregelung">
+            <h2>Beispielrechnung 2026: Abfindung mit vs. ohne Fünftelregelung</h2>
+            <p>Die folgende Tabelle zeigt modellhaft anhand der Steuertarife 2026 (Werte prüfen, gerundet, Steuerklasse
+                I, keine Kirchensteuer), welchen großen Unterschied die Steuererklärung machen kann.</p>
+
+            <!-- TABLAS -->
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Details</th>
+                            <th>Ohne Fünftelregelung (Sofortabzug)</th>
+                            <th>Mit Fünftelregelung (Nach Steuererklärung)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Reguläres Jahresbrutto</td>
+                            <td>40.000 €</td>
+                            <td>40.000 €</td>
+                        </tr>
+                        <tr>
+                            <td>Abfindung</td>
+                            <td>50.000 €</td>
+                            <td>50.000 €</td>
+                        </tr>
+                        <tr>
+                            <td>Zu versteuerndes Gesamteinkommen</td>
+                            <td>90.000 €</td>
+                            <td>90.000 €</td>
+                        </tr>
+                        <tr>
+                            <td>Einkommensteuer & Soli (ca.)</td>
+                            <td>28.500 €</td>
+                            <td>23.100 €</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Netto aus Abfindung (ca.)</strong></td>
+                            <td><strong>34.000 €</strong></td>
+                            <td><strong>39.400 €</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Steuerersparnis</strong></td>
+                            <td><strong>-</strong></td>
+                            <td><strong>+ 5.400 €</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><em>In diesem Beispiel erhält der Arbeitnehmer durch die Abgabe der Steuererklärung für 2026 rund 5.400 €
+                    vom Finanzamt zurück.</em></p>
+        </section>
+
+        <section id="section-5">
+            <h2>Auswirkung auf Arbeitslosengeld und Sozialversicherung</h2>
+            <h3>Sozialversicherungsfreiheit (Kein SV-Beitrag auf Abfindungen)</h3>
+            <p>Die gute Nachricht: Echte Entlassungsentschädigungen sind beitragsfrei in der Kranken-, Pflege-, Renten-
+                und Arbeitslosenversicherung. Die kompletten 50.000 Euro aus dem obigen Beispiel sind also
+                sozialversicherungsfrei (ausgenommen freiwillig gesetzlich Versicherte, für die unter Umständen der
+                Höchstbeitrag relevant bleibt).</p>
+
+            <h3>Sperrzeit beim Arbeitslosengeld</h3>
+            <p>Vorsicht ist geboten, wenn Sie zur Erlangung der Abfindung einen Aufhebungsvertrag unterschreiben. Die
+                Agentur für Arbeit wertet dies in der Regel als freiwillige Aufgabe des Arbeitsplatzes und verhängt eine
+                <strong>Sperrzeit von bis zu 12 Wochen</strong>.</p>
+            <p>Eine weitere Hürde ist das sogenannte "Ruhen des Anspruchs" (§ 158 SGB III). Dies tritt ein, wenn Sie das
+                Unternehmen <em>vor</em> Ablauf der eigentlich geltenden ordentlichen Kündigungsfrist verlassen. Die
+                Agentur für Arbeit zahlt Ihnen dann solange kein Arbeitslosengeld, bis die reguläre Kündigungsfrist
+                verstrichen wäre.</p>
+            <p>Nutzen Sie unseren <a href="/arbeitslosengeld-rechner">Arbeitslosengeld Rechner</a>, um Ihren Anspruch
+                auf ALG I im Voraus detailliert zu kalkulieren, damit die Sperrzeit Sie nicht unvorbereitet trifft.</p>
+        </section>
+
+        <section id="section-6">
+            <h2>Tipps zur Steueroptimierung der Abfindung 2026</h2>
+            <ol>
+                <li><strong>Auszahlung ins Folgejahr verschieben (Timing):</strong> Wenn Sie 2026 entlassen werden, 2027
+                    aber z.B. eine Auszeit nehmen oder weniger verdienen, verschieben Sie die Auszahlung per
+                    Vereinbarung (sogenannte "Fälligkeit") auf Januar 2027. Durch Ihr dann geringeres Grundeinkommen
+                    entfaltet die Fünftelregelung eine viel extremere Wirkung.</li>
+                <li><strong>Einzahlung in die Altersvorsorge:</strong> Sie können Teile der Abfindung direkt steuerfrei
+                    in die gesetzliche Rentenversicherung ("Ausgleich von Rentenabschlägen") oder eine Rürup-Rente
+                    investieren.</li>
+                <li><strong>Rechtzeitige Beratung:</strong> Bevor Sie einen Aufhebungsvertrag unterzeichnen, sollten Sie
+                    zwingend einen Fachanwalt für Arbeitsrecht und/oder Steuerberater konsultieren.</li>
+            </ol>
+        </section>
+
+        <!-- FAQ SECTION — siempre 5 preguntas -->
+        <section id="faq">
+            <h2>Häufige Fragen zur Abfindung (FAQ)</h2>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Ist eine Abfindung prinzipiell
+                        steuerfrei?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Nein, in Deutschland sind Abfindungen in voller Höhe lohnsteuer-
+                            und einkommensteuerpflichtig. Eine Steuerfreiheit für Abfindungen bis zu bestimmten
+                            Freibeträgen gibt es nicht mehr. Allerdings entfallen auf Abfindungen in der Regel keine
+                            Sozialabgaben.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Wird die Fünftelregelung 2026 automatisch
+                        berücksichtigt?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Nein, ab 2025 dürfen Arbeitgeber die Fünftelregelung bei der
+                            monatlichen Gehaltsabrechnung nicht mehr anwenden. Die Lohnsteuer wird auf die Abfindung
+                            zunächst sofort und voll abgezogen. Den steuerlichen Vorteil der Fünftelregelung müssen Sie
+                            sich im Rahmen der Einkommensteuererklärung für das Kalenderjahr vom Finanzamt zurückholen.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Wie errechnet sich üblicherweise die Höhe einer
+                        Abfindung?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Als unverbindliche Faustformel an Arbeitsgerichten gilt ein
+                            halbes Bruttomonatsgehalt für jedes Jahr der ununterbrochenen Betriebszugehörigkeit. Je nach
+                            Verhandlungsbasis und rechtlicher Ausgangslage kann aber auch ein geringerer Faktor oder ein
+                            Wert von beispielsweise bis zu 1,5 Gehältern pro Jahr ausgehandelt werden.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Wird die Abfindung auf das Bürgergeld
+                        angerechnet?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">Ja, bei Beziehern von Bürgergeld wird eine Abfindung als
+                            Einkommen berücksichtigt und mindert die Leistungen, in der Regel jedoch nur im Monat des
+                            Zuflusses. Da die Rechtslage für Einmalzahlungen umstritten sein kann, fällt Vermögen, das
+                            aus einer Abfindung gebildet wird in den Folgemonaten, unter das Schonvermögen.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false">Fallen auf die Abfindung
+                        Sozialversicherungsbeiträge an?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer__inner">In den meisten normalen Fällen nicht. Wenn die Abfindung als
+                            echte Entschädigung für den Verlust des Arbeitsplatzes gezahlt wird (§ 14 SGB IV), ist sie
+                            kein sozialversicherungspflichtiges Entgelt. Freiwillig in der gesetzlichen
+                            Krankenversicherung (GKV) Versicherte bilden teils eine Ausnahme.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </article>
+</main>
+
+<!-- Schema.org Article -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Abfindung und Steuern 2026: Alles, was Sie wissen müssen",
+  "description": "Wie Sie Ihre Abfindung 2026 optimal versteuern, wie die Fünftelregelung funktioniert und was Sie bei der Steuererklärung zwingend beachten müssen.",
+  "author": { "@type": "Organization", "name": "Rechner-Online.info" },
+  "datePublished": "2026-02-21",
+  "dateModified": "2026-02-21"
+}
+</script>
+
+<!-- Schema.org FAQPage -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Ist eine Abfindung prinzipiell steuerfrei?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nein, in Deutschland sind Abfindungen in voller Höhe lohnsteuer- und einkommensteuerpflichtig. Eine Steuerfreiheit für Abfindungen bis zu bestimmten Freibeträgen gibt es nicht mehr. Allerdings entfallen auf Abfindungen in der Regel keine Sozialabgaben."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Wird die Fünftelregelung 2026 automatisch berücksichtigt?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nein, ab 2025 dürfen Arbeitgeber die Fünftelregelung bei der monatlichen Gehaltsabrechnung nicht mehr anwenden. Die Lohnsteuer wird auf die Abfindung zunächst sofort und voll abgezogen. Den steuerlichen Vorteil der Fünftelregelung müssen Sie sich im Rahmen der Einkommensteuererklärung für das Kalenderjahr vom Finanzamt zurückholen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Wie errechnet sich üblicherweise die Höhe einer Abfindung?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Als unverbindliche Faustformel an Arbeitsgerichten gilt ein halbes Bruttomonatsgehalt für jedes Jahr der ununterbrochenen Betriebszugehörigkeit. Je nach Verhandlungsbasis und rechtlicher Ausgangslage kann aber auch ein geringerer Faktor oder ein Wert von beispielsweise bis zu 1,5 Gehältern pro Jahr ausgehandelt werden."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Wird die Abfindung auf das Bürgergeld angerechnet?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja, bei Beziehern von Bürgergeld wird eine Abfindung als Einkommen berücksichtigt und mindert die Leistungen, in der Regel jedoch nur im Monat des Zuflusses. Da die Rechtslage für Einmalzahlungen umstritten sein kann, fällt Vermögen, das aus einer Abfindung gebildet wird in den Folgemonaten, unter das Schonvermögen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Fallen auf die Abfindung Sozialversicherungsbeiträge an?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In den meisten normalen Fällen nicht. Wenn die Abfindung als echte Entschädigung für den Verlust des Arbeitsplatzes gezahlt wird (§ 14 SGB IV), ist sie kein sozialversicherungspflichtiges Entgelt. Freiwillig in der gesetzlichen Krankenversicherung (GKV) Versicherte bilden teils eine Ausnahme."
+      }
+    }
+  ]
+}
+</script>
+
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href="/" class="site-logo" style="margin-bottom:var(--space-4)">
+          <span class="site-logo__icon">R</span>
+          <span>Rechner-Online</span>
+        </a>
+        <p>Kostenlose Online-Rechner für Gehalt, Steuern, Rente und Sozialversicherung in Deutschland. Alle Berechnungen basieren auf den aktuellen gesetzlichen Vorgaben für das Jahr 2026.</p>
+      </div>
+      <div>
+        <h4>Gehaltsrechner</h4>
+        <div class="site-footer__links">
+          <a href="/brutto-netto-rechner">Brutto-Netto-Rechner</a>
+          <a href="/gehaltsrechner-arbeitgeber">Arbeitgeberrechner</a>
+          <a href="/geldwerter-vorteil">Firmenwagenrechner</a>
+          <a href="/teilzeitrechner">Teilzeitrechner</a>
+          <a href="/kurzarbeitergeld">Kurzarbeitergeld</a>
+          <a href="/pendlerpauschale">Pendlerpauschale</a>
+          <a href="/elterngeldrechner">Elterngeldrechner</a>
+        </div>
+      </div>
+      <div>
+        <h4>Rente &amp; Soziales</h4>
+        <div class="site-footer__links">
+          <a href="/rentenrechner">Rentenrechner</a>
+          <a href="/rentenpunkte">Rentenpunkte</a>
+          <a href="/riester-rente">Riester-Rente</a>
+          <a href="/witwenrente">Witwenrente</a>
+          <a href="/arbeitslosengeld-rechner">ALG I Rechner</a>
+          <a href="/buergergeld-rechner">Bürgergeld</a>
+        </div>
+      </div>
+      <div>
+        <h4>Studium &amp; mehr</h4>
+        <div class="site-footer__links">
+          <a href="/bafoeg-rechner">BAföG-Rechner</a>
+          <a href="/bafoeg-rueckzahlung">BAföG-Rückzahlung</a>
+          <a href="/grundsicherung">Grundsicherung</a>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>&copy; 2026 Rechner-Online.info &mdash; Alle Angaben ohne Gewähr</span>
+      <div class="site-footer__legal">
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
